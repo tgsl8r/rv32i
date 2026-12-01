@@ -63,4 +63,13 @@ mod tests {
         assert_eq!(field(WORD, 31, 0), WORD);
         assert_eq!(field(0, 31, 0), 0);
     }
+
+    #[test]
+    fn fields_from_all_ones_are_mask_width_of_ones() {
+        for width in 1..=32 {
+            // 1u32 << width=32 would overflow so we ensure u64 before re-casting to u32
+            let expected = ((1u64 << width) - 1) as u32;
+            assert_eq!(field(u32::MAX, width - 1, 0), expected, "width {width}");
+        }
+    }
 }
