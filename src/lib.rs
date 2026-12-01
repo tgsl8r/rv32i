@@ -1,3 +1,3 @@
-//! An rv32i simulator and assembler
+#![doc = include_str!("../README.md")]
 
 pub mod bits;
