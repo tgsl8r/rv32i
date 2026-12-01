@@ -15,10 +15,10 @@
 ///
 /// # Panics
 ///
-/// Panics if `hi` > 31 or `lo` > `hi`. All callers should be bounded 
+/// Panics if `hi` > 31 or `lo` > `hi`. All callers should be bounded
 /// by these restrictions so a deviation is always a bug in calling code.
 #[must_use]
-pub fn field(value:u32, hi: u32, lo:u32) -> u32 {
+pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
     assert!(hi < 32, "hi must be < 32; got {hi}");
     assert!(lo <= hi, "lo must be < hi; got lo: {lo}, hi: {hi}");
     // THe resulting field will be `hi - lo + 1` bits wide
