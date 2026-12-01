@@ -4,6 +4,15 @@
 ///
 /// # Examples
 ///
+/// ```
+/// use rv32i::bits::field;
+///
+/// assert_eq!(field(0xDEAD_BEEF, 15, 8), 0xBE);
+/// assert_eq!(field(0xDEAD_BEEF, 31, 16), 0xDEAD);
+/// assert_eq!(field(0xDEAD_BEEF, 15, 0), 0xBEEF);
+/// assert_eq!(field(0xDEAD_BEEF, 31, 0), 0xDEAD_BEEF);
+/// ```
+///
 /// # Panics
 ///
 /// Panics if `hi` > 31 or `lo` > `hi`. All callers should be bounded 
