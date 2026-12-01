@@ -26,3 +26,41 @@ pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
     // Shift the field down to bit 0 and apply the width mask
     (value >> lo) & mask
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const WORD: u32 = 0xDEAD_BEEF;
+
+    #[test]
+    fn known_fields() {
+        // (hi, lo, expected)
+        let cases = [
+            (2, 0, 0x7),
+            (3, 0, 0xF),
+            (7, 0, 0xEF),
+            (11, 4, 0xEE),
+            (15, 8, 0xBE),
+            (31, 16, 0xDEAD),
+            (15, 0, 0xBEEF),
+            (31,28, 0xD),
+        ];
+        for (hi, lo, expected) in cases {
+            assert_eq!(field(WORD, hi, lo), expected, "field [{hi}:{lo}]");
+        }
+    }
+    
+    #[test]
+    fn single_bits() {
+        assert_eq!(field(WORD, 0, 0), 1);
+        assert_eq!(field(WORD, 4, 4), 0);
+        assert_eq!(field(WORD, 31, 31), 1);
+    }
+
+    #[test]
+    fn full_width_returns_the_value() {
+        assert_eq!(field(WORD, 31, 0), WORD);
+        assert_eq!(field(0, 31, 0), 0);
+    }
+}
