@@ -85,4 +85,53 @@ mod tests {
             assert_eq!(field(u32::MAX, width - 1, 0), expected, "width {width}");
         }
     }
+
+    #[test]
+    fn sext_known_values() {
+        // (value, width, expected)
+        let cases = [
+            (0, 1, 0),
+            (1, 1, 0xFFFF_FFFF),
+            (0x7F, 8, 0x0000_007F),
+            (0x80, 8, 0xFFFF_FF80),
+            (0x000, 12, 0x0000_0000),
+            (0x7FF, 12, 0x0000_07FF),
+            (0x800, 12, 0xFFFF_F800),
+            (0xFFF, 12, 0xFFFF_FFFF),
+            // Bits above the width must be ignored
+            (0xFFFF_F001, 12, 0x0000_0001),
+            (0x0000_1800, 12, 0xFFFF_F800),
+            // Full width is the identity
+            (WORD, 32, WORD),
+        ];
+        for (value, width, expected) in cases {
+            assert_eq!(sext(value, width), expected, "sext({value:#x}, {width})");
+        }
+    }
+
+    #[test]
+    fn sext_keeps_low_bits_and_produces_correct_width_result() {
+        for width in 1..=32u32 {
+            for value in [0, 1, 0x7FFF_FFFF, 0x8000_0000, WORD, u32::MAX] {
+                let result = sext(value, width);
+
+                // actual value (bottom `width` bits) is the same
+                assert_eq!(
+                    field(result, width - 1, 0),
+                    field(value, width - 1, 0),
+                    "width {width}, value {value:#x}"
+                );
+
+                // The result value (signed) has width `width`
+                // do this arithmetic in 64 bits so cases don't overflow
+                let min = -(1i64 << (width - 1));
+                let max = (1i64 << (width - 1)) - 1;
+                let signed = i64::from(result as i32);
+                assert!(
+                    (min..=max).contains(&signed),
+                    "width {width}, value {value:#x}: result {signed} outside {min}..={max}"
+                );
+            }
+        }
+    }
 }
