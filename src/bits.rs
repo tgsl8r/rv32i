@@ -30,6 +30,11 @@ pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
 /// Extends a signed value of width < 32 into a 32 bit container.
 /// We return the value as a raw u32 container despite the fact it in theory contains a signed
 /// value.
+///
+/// # Panics
+///
+/// Panics if `width` < 1 or `width` > 32. Outside these bounds the shift distance calculation will
+/// over or underflow.
 #[must_use]
 pub fn sext(value: u32, width:u32) -> u32 {
     assert!(width > 0, "width {width} will cause the shift distance (32 - {width}) to overflow");
