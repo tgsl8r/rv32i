@@ -36,8 +36,8 @@ pub fn sext(value: u32, width:u32) -> u32 {
     assert!(width < 33, "width {width} will cause the shift distance (32 - {width}) to underflow");
     // Shift left to the end of the container, then arithmetic shift back to spread the sign bit
     let distance = 32u32 - width;
-    let signed = value << distance as i32;
-    signed >> distance
+    let signed = (value << distance) as i32;
+    (signed >> distance) as u32
 }
 
 #[cfg(test)]
