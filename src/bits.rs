@@ -85,6 +85,17 @@ mod tests {
             assert_eq!(field(u32::MAX, width - 1, 0), expected, "width {width}");
         }
     }
+    #[test]
+    #[should_panic(expected = "hi must be < 32; got 32")]
+    fn field_hi_above_31_panics() {
+        let _ = field(1, 32, 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "lo must be < hi; got lo: 8, hi: 4")]
+    fn field_lo_above_hi_panics() {
+        let _ = field(1, 4, 8);
+    }
 
     #[test]
     fn sext_known_values() {
@@ -133,5 +144,17 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    #[should_panic(expected = "width 0 will cause the shift distance (32 - 0) to overflow")]
+    fn sext_width_zero_panics() {
+        let _ = sext(1, 0);
+    }
+
+    #[test]
+    #[should_panic(expected = "width 33 will cause the shift distance (32 - 33) to underflow")]
+    fn sext_width_above_32_panics() {
+        let _ = sext(1, 33);
     }
 }
