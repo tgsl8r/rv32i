@@ -5,7 +5,7 @@
 /// # Examples
 ///
 /// ```
-/// use rv32i::bits::field;
+/// # use rv32i::bits::field;
 ///
 /// assert_eq!(field(0xDEAD_BEEF, 15, 8), 0xBE);
 /// assert_eq!(field(0xDEAD_BEEF, 31, 16), 0xDEAD);
@@ -36,9 +36,15 @@ pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
 /// Panics if `width` < 1 or `width` > 32. Outside these bounds the shift distance calculation will
 /// over or underflow.
 #[must_use]
-pub fn sext(value: u32, width:u32) -> u32 {
-    assert!(width > 0, "width {width} will cause the shift distance (32 - {width}) to overflow");
-    assert!(width < 33, "width {width} will cause the shift distance (32 - {width}) to underflow");
+pub fn sext(value: u32, width: u32) -> u32 {
+    assert!(
+        width > 0,
+        "width {width} will cause the shift distance (32 - {width}) to overflow"
+    );
+    assert!(
+        width < 33,
+        "width {width} will cause the shift distance (32 - {width}) to underflow"
+    );
     // Shift left to the end of the container, then arithmetic shift back to spread the sign bit
     let distance = 32u32 - width;
     let signed = (value << distance) as i32;
@@ -62,13 +68,13 @@ mod tests {
             (15, 8, 0xBE),
             (31, 16, 0xDEAD),
             (15, 0, 0xBEEF),
-            (31,28, 0xD),
+            (31, 28, 0xD),
         ];
         for (hi, lo, expected) in cases {
             assert_eq!(field(WORD, hi, lo), expected, "field [{hi}:{lo}]");
         }
     }
-    
+
     #[test]
     fn field_single_bits() {
         assert_eq!(field(WORD, 0, 0), 1);
