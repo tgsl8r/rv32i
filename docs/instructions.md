@@ -52,3 +52,15 @@ Find the RV32I Base Integer Instruction Set spec in chapter 2.1
 |           imm[20|10:1|11|19:12]           |      rd      |  opcode  |
 +-------------------------------------------+--------------+----------+
 ```
+
+
+### Instuctions for each format
+
+| Format | Used by |
+| --- | --- |
+| R | register-register arithmetic and logic (`add`, `sub`, `sll`, `slt`, `sltu`, `xor`, `srl`, `sra`, `or`, `and`) |
+| I | immediate arithmetic and logic, loads, `jalr`, `fence`, `ecall`, `ebreak` |
+| S | stores |
+| B | conditional branches |
+| U | `lui`, `auipc` |
+| J | `jal` |
