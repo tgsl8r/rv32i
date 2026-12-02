@@ -47,7 +47,7 @@ mod tests {
     const WORD: u32 = 0xDEAD_BEEF;
 
     #[test]
-    fn known_fields() {
+    fn field_known_fields() {
         // (hi, lo, expected)
         let cases = [
             (2, 0, 0x7),
@@ -65,20 +65,20 @@ mod tests {
     }
     
     #[test]
-    fn single_bits() {
+    fn field_single_bits() {
         assert_eq!(field(WORD, 0, 0), 1);
         assert_eq!(field(WORD, 4, 4), 0);
         assert_eq!(field(WORD, 31, 31), 1);
     }
 
     #[test]
-    fn full_width_returns_the_value() {
+    fn field_full_width_returns_the_value() {
         assert_eq!(field(WORD, 31, 0), WORD);
         assert_eq!(field(0, 31, 0), 0);
     }
 
     #[test]
-    fn fields_from_all_ones_are_mask_width_of_ones() {
+    fn field_from_all_ones_are_mask_width_of_ones() {
         for width in 1..=32 {
             // 1u32 << width=32 would overflow so we ensure u64 before re-casting to u32
             let expected = ((1u64 << width) - 1) as u32;
