@@ -27,6 +27,19 @@ pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
     (value >> lo) & mask
 }
 
+/// Extends a signed value of width < 32 into a 32 bit container.
+/// We return the value as a raw u32 container despite the fact it in theory contains a signed
+/// value.
+#[must_use]
+pub fn sext(value: u32, width:u32) -> u32 {
+    assert!(width > 0, "width {width} will cause the shift distance (32 - {width}) to overflow");
+    assert!(width < 33, "width {width} will cause the shift distance (32 - {width}) to underflow");
+    // Shift left to the end of the container, then arithmetic shift back to spread the sign bit
+    let distance = 32u32 - width;
+    let signed = value << distance as i32;
+    signed >> distance
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
