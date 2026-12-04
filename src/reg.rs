@@ -1,5 +1,6 @@
 //! Type and methods for representing registers
 
+use std::fmt;
 use crate::bits;
 
 /// Represents a register
@@ -24,5 +25,11 @@ impl Reg {
     /// Returns the position of this register in the CPU register array
     pub fn index(self) -> usize {
         self.0 as usize
+    }
+}
+
+impl fmt::Display for Reg {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "register x{}; {}", self.index(), ABI_NAMES[self.index()])
     }
 }
