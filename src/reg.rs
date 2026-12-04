@@ -70,3 +70,8 @@ const ABI_NAMES: [&str; Reg::COUNT] = [
     "t5",   // x30: Temporary
     "t6",   // x31: Temporary
 ];
+
+#[cfg(test)]
+pub(crate) fn x(n: u8) -> Reg {
+    Reg::new(n).expect("test register out of range")
+}
