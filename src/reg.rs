@@ -33,3 +33,40 @@ impl fmt::Display for Reg {
         write!(f, "register x{}; {}", self.index(), ABI_NAMES[self.index()])
     }
 }
+
+/// A list of the mnemonic register ABI_NAMES. Docmuented in the RISC-V reference at
+/// [Register Convention](https://docs.riscv.org/reference/abi/v1.0/riscv-cc-register-convention.html)
+const ABI_NAMES: [&str; Reg::COUNT] = [
+    "zero", // x0:  Hardwired zero, cannot be changed
+    "ra",   // x1:  Return address
+    "sp",   // x2:  Stack pointer
+    "gp",   // x3:  Global pointer, not allocatable
+    "tp",   // x4:  Thread pointer, not allocatable
+    "t0",   // x5:  Temporary
+    "t1",   // x6:  Temporary
+    "t2",   // x7:  Temporary
+    "s0",   // x8:  Callee-saved register (can serve as frame pointer)
+    "s1",   // x9:  Callee-saved register
+    "a0",   // x10: Argument register
+    "a1",   // x11: Argument register
+    "a2",   // x12: Argument register
+    "a3",   // x13: Argument register
+    "a4",   // x14: Argument register
+    "a5",   // x15: Argument register
+    "a6",   // x16: Argument register
+    "a7",   // x17: Argument register
+    "s2",   // x18: Callee-saved register
+    "s3",   // x19: Callee-saved register
+    "s4",   // x20: Callee-saved register
+    "s5",   // x21: Callee-saved register
+    "s6",   // x22: Callee-saved register
+    "s7",   // x23: Callee-saved register
+    "s8",   // x24: Callee-saved register
+    "s9",   // x25: Callee-saved register
+    "s10",  // x26: Callee-saved register
+    "s11",  // x27: Callee-saved register
+    "t3",   // x28: Temporary
+    "t4",   // x29: Temporary
+    "t5",   // x30: Temporary
+    "t6",   // x31: Temporary
+];
