@@ -93,6 +93,33 @@ mod tests {
         assert_eq!(Reg::new(33), None);
         assert_eq!(Reg::new(255), None);
     }
+
+    #[test]
+    fn from_bits_matches_new_for_every_valid_number() {
+        for n in 0..32u8 {
+            assert_eq!(Reg::from_bits(u32::from(n)), x(n));
+        }
+    }
+
+    #[test]
+    fn from_bits_keeps_only_the_low_five_bits() {
+        assert_eq!(Reg::from_bits(32), x(0));
+        assert_eq!(Reg::from_bits(33), x(1));
+        assert_eq!(Reg::from_bits(0xFFFF_FFE0), x(0));
+        assert_eq!(Reg::from_bits(0xFFFF_FFFF), x(31));
+    }
+
+    #[test]
+    fn from_bits_always_yields_a_usable_index() {
+        // Whatever the input, the index must be safe for a [_; 32] array.
+        let samples = [0, 1, 31, 32, 63, 64, 0x8000_0000, 0xDEAD_BEEF, u32::MAX];
+        for bits in samples {
+            assert!(
+                Reg::from_bits(bits).index() < Reg::COUNT,
+                "bits = {bits:#x}"
+            );
+        }
+    }
     #[test]
 
 }
