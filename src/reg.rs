@@ -120,6 +120,20 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn index_returns_the_register_number() {
+        assert_eq!(x(0).index(), 0);
+        assert_eq!(x(1).index(), 1);
+        assert_eq!(x(31).index(), 31);
+    }
+
+    #[test]
+    fn index_round_trips_through_new() {
+        for n in 0..32u8 {
+            assert_eq!(x(n).index(), usize::from(n));
+        }
+    }
     #[test]
 
 }
