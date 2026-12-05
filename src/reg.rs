@@ -167,4 +167,9 @@ mod tests {
         }
     }
 
+    #[test]
+    fn display_works_with_format_macros() {
+        assert_eq!(format!("{}", x(10)), "x10; a0");
+        assert_eq!(format!("{} <- {}", x(1), x(2)), "x1; ra <- x2; sp");
+    }
 }
