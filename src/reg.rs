@@ -1,7 +1,7 @@
 //! Type and methods for representing registers
 
-use std::fmt;
 use crate::bits;
+use std::fmt;
 
 /// Represents a register
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,7 +30,7 @@ impl Reg {
 
 impl fmt::Display for Reg {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "register x{}; {}", self.index(), ABI_NAMES[self.index()])
+        write!(f, "x{}; {}", self.index(), ABI_NAMES[self.index()])
     }
 }
 
@@ -79,6 +79,7 @@ pub(crate) fn x(n: u8) -> Reg {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::collections::HashSet;
 
     #[test]
     fn new_accepts_every_valid_register_number() {
@@ -134,6 +135,36 @@ mod tests {
             assert_eq!(x(n).index(), usize::from(n));
         }
     }
+
     #[test]
+    fn abi_name_table_has_one_unique_entry_per_register() {
+        assert_eq!(ABI_NAMES.len(), Reg::COUNT);
+        let unique: HashSet<_> = ABI_NAMES.iter().collect();
+        assert_eq!(unique.len(), Reg::COUNT, "duplicate ABI name in the table");
+    }
+
+    #[test]
+    fn display_uses_abi_names_at_the_boundaries_of_each_group() {
+        let expected = [
+            (0, "x0; zero"),
+            (1, "x1; ra"),
+            (2, "x2; sp"),
+            (3, "x3; gp"),
+            (4, "x4; tp"),
+            (5, "x5; t0"),
+            (7, "x7; t2"),
+            (8, "x8; s0"),
+            (9, "x9; s1"),
+            (10, "x10; a0"),
+            (17, "x17; a7"),
+            (18, "x18; s2"),
+            (27, "x27; s11"),
+            (28, "x28; t3"),
+            (31, "x31; t6"),
+        ];
+        for (n, name) in expected {
+            assert_eq!(x(n).to_string(), name, "x{n}");
+        }
+    }
 
 }
