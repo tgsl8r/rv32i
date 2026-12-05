@@ -172,4 +172,22 @@ mod tests {
         assert_eq!(format!("{}", x(10)), "x10; a0");
         assert_eq!(format!("{} <- {}", x(1), x(2)), "x1; ra <- x2; sp");
     }
+
+    #[test]
+    fn registers_compare_by_number() {
+        assert_eq!(x(5), x(5));
+        assert_ne!(x(5), x(6));
+    }
+
+    #[test]
+    fn registers_are_copy() {
+        let a = x(7);
+        let b = a; // would be a move error without Copy
+        assert_eq!(a, b);
+    }
+
+    #[test]
+    fn debug_output_names_the_type() {
+        assert!(format!("{:?}", x(3)).contains("Reg"));
+    }
 }
