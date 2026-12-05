@@ -18,7 +18,7 @@ impl Reg {
 
     /// Constructs a register from the low 5 bits of a u32
     pub fn from_bits(bits: u32) -> Reg {
-        let low_five: u8 = bits::field(bits, 5, 0) as u8;
+        let low_five: u8 = bits::field(bits, 4, 0) as u8;
         Reg(low_five)
     }
 
