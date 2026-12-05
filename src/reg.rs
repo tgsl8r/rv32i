@@ -75,3 +75,24 @@ const ABI_NAMES: [&str; Reg::COUNT] = [
 pub(crate) fn x(n: u8) -> Reg {
     Reg::new(n).expect("test register out of range")
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_accepts_every_valid_register_number() {
+        for n in 0..32u8 {
+            assert!(Reg::new(n).is_some(), "x{n} should be valid");
+        }
+    }
+
+    #[test]
+    fn new_rejects_numbers_past_the_last_register() {
+        assert_eq!(Reg::new(32), None);
+        assert_eq!(Reg::new(33), None);
+        assert_eq!(Reg::new(255), None);
+    }
+    #[test]
+
+}
