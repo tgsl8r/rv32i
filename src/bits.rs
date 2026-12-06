@@ -28,13 +28,13 @@ pub fn field(value: u32, hi: u32, lo: u32) -> u32 {
 }
 
 /// Extends a signed value of width < 32 into a 32 bit container.
-/// We return the value as a raw u32 container despite the fact it in theory contains a signed
-/// value.
+/// We return the value as a raw u32 container despite the fact it in theory
+/// contains a signed value.
 ///
 /// # Panics
 ///
-/// Panics if `width` < 1 or `width` > 32. Outside these bounds the shift distance calculation will
-/// over or underflow.
+/// Panics if `width` < 1 or `width` > 32. Outside these bounds the shift
+/// distance calculation will over or underflow.
 #[must_use]
 pub fn sext(value: u32, width: u32) -> u32 {
     assert!(
@@ -45,7 +45,8 @@ pub fn sext(value: u32, width: u32) -> u32 {
         width < 33,
         "width {width} will cause the shift distance (32 - {width}) to underflow"
     );
-    // Shift left to the end of the container, then arithmetic shift back to spread the sign bit
+    // Shift left to the end of the container, then arithmetic shift back to
+    // spread the sign bit
     let distance = 32u32 - width;
     let signed = (value << distance) as i32;
     (signed >> distance) as u32
@@ -91,7 +92,8 @@ mod tests {
     #[test]
     fn field_from_all_ones_are_mask_width_of_ones() {
         for width in 1..=32 {
-            // 1u32 << width=32 would overflow so we ensure u64 before re-casting to u32
+            // 1u32 << width=32 would overflow so we ensure u64 before
+            // re-casting to u32
             let expected = ((1u64 << width) - 1) as u32;
             assert_eq!(field(u32::MAX, width - 1, 0), expected, "width {width}");
         }

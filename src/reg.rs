@@ -34,8 +34,8 @@ impl fmt::Display for Reg {
     }
 }
 
-/// A list of the mnemonic register ABI_NAMES. Docmuented in the RISC-V reference at
-/// [Register Convention](https://docs.riscv.org/reference/abi/v1.0/riscv-cc-register-convention.html)
+/// A list of the mnemonic register ABI_NAMES. Docmuented in the RISC-V
+/// reference at [Register Convention](https://docs.riscv.org/reference/abi/v1.0/riscv-cc-register-convention.html)
 const ABI_NAMES: [&str; Reg::COUNT] = [
     "zero", // x0:  Hardwired zero, cannot be changed
     "ra",   // x1:  Return address
