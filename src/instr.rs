@@ -181,3 +181,13 @@ pub enum Instr {
     /// Breakpoint.
     Ebreak,
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn instr_is_small() {
+        assert!(std::mem::size_of::<Instr>() <= 16);
+    }
+}
