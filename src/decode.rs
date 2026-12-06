@@ -72,6 +72,7 @@ mod test {
             funct7: u32,
         }
 
+        // test cases generated using llvm-mc to assemble instructions (see /utils/asm)
         let cases = [
             // sub x5, x6, x7
             Case {
@@ -83,7 +84,159 @@ mod test {
                 rs2: test_reg(7),
                 funct7: 0x20,
             },
-            // TODO: Add more real world cases
+            // add x1, x2, x3
+            Case {
+                word: 0x003100B3,
+                opcode: 0x33,
+                rd: test_reg(1),
+                funct3: 0,
+                rs1: test_reg(2),
+                rs2: test_reg(3),
+                funct7: 0x00,
+            },
+            // sll x10, x11, x12
+            Case {
+                word: 0x00C59533,
+                opcode: 0x33,
+                rd: test_reg(10),
+                funct3: 1,
+                rs1: test_reg(11),
+                rs2: test_reg(12),
+                funct7: 0x00,
+            },
+            // slt x13, x14, x15
+            Case {
+                word: 0x00F726B3,
+                opcode: 0x33,
+                rd: test_reg(13),
+                funct3: 2,
+                rs1: test_reg(14),
+                rs2: test_reg(15),
+                funct7: 0x00,
+            },
+            // sltu x16, x17, x18
+            Case {
+                word: 0x0128B833,
+                opcode: 0x33,
+                rd: test_reg(16),
+                funct3: 3,
+                rs1: test_reg(17),
+                rs2: test_reg(18),
+                funct7: 0x00,
+            },
+            // xor x19, x20, x21
+            Case {
+                word: 0x015A49B3,
+                opcode: 0x33,
+                rd: test_reg(19),
+                funct3: 4,
+                rs1: test_reg(20),
+                rs2: test_reg(21),
+                funct7: 0x00,
+            },
+            // srl x22, x23, x24
+            Case {
+                word: 0x018BDB33,
+                opcode: 0x33,
+                rd: test_reg(22),
+                funct3: 5,
+                rs1: test_reg(23),
+                rs2: test_reg(24),
+                funct7: 0x00,
+            },
+            // sra x25, x26, x27
+            Case {
+                word: 0x41BD5CB3,
+                opcode: 0x33,
+                rd: test_reg(25),
+                funct3: 5,
+                rs1: test_reg(26),
+                rs2: test_reg(27),
+                funct7: 0x20,
+            },
+            // or x28, x29, x30
+            Case {
+                word: 0x01EEEE33,
+                opcode: 0x33,
+                rd: test_reg(28),
+                funct3: 6,
+                rs1: test_reg(29),
+                rs2: test_reg(30),
+                funct7: 0x00,
+            },
+            // and x31, x1, x2
+            Case {
+                word: 0x0020FFB3,
+                opcode: 0x33,
+                rd: test_reg(31),
+                funct3: 7,
+                rs1: test_reg(1),
+                rs2: test_reg(2),
+                funct7: 0x00,
+            },
+            // Edge cases
+            // add x0, x0, x0
+            Case {
+                word: 0x00000033,
+                opcode: 0x33,
+                rd: test_reg(0),
+                funct3: 0,
+                rs1: test_reg(0),
+                rs2: test_reg(0),
+                funct7: 0x00,
+            },
+            // and x31, x31, x31
+            Case {
+                word: 0x01FFFFB3,
+                opcode: 0x33,
+                rd: test_reg(31),
+                funct3: 7,
+                rs1: test_reg(31),
+                rs2: test_reg(31),
+                funct7: 0x00,
+            },
+            // sub x31, x0, x1
+            Case {
+                word: 0x40100FB3,
+                opcode: 0x33,
+                rd: test_reg(31),
+                funct3: 0,
+                rs1: test_reg(0),
+                rs2: test_reg(1),
+                funct7: 0x20,
+            },
+            // Not base RV32I, but we shouldn't care at this stage
+            // mul x10, x10, x11 (M extension: funct7 = 0x01)
+            Case {
+                word: 0x02B50533,
+                opcode: 0x33,
+                rd: test_reg(10),
+                funct3: 0,
+                rs1: test_reg(10),
+                rs2: test_reg(11),
+                funct7: 0x01,
+            },
+            // No operands
+            // ecall
+            Case {
+                word: 0x00000073,
+                opcode: 0x73,
+                rd: test_reg(0),
+                funct3: 0,
+                rs1: test_reg(0),
+                rs2: test_reg(0),
+                funct7: 0x00,
+            },
+            // ebreak
+            Case {
+                word: 0x00100073,
+                opcode: 0x73,
+                rd: test_reg(0),
+                funct3: 0,
+                rs1: test_reg(0),
+                rs2: test_reg(1),
+                funct7: 0x00,
+            },
         ];
 
         for case in cases {
