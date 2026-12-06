@@ -153,56 +153,31 @@ pub enum BranchOp {
 }
 
 /// All base instructions
+#[rustfmt::skip]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Instr {
-    AluReg {
-        op: AluOp,
-        rd: Reg,
-        rs1: Reg,
-        rs2: Reg,
-    },
-    AluImm {
-        op: AluOp,
-        rd: Reg,
-        rs1: Reg,
-        imm: i32,
-    },
-    Load {
-        op: LoadOp,
-        rd: Reg,
-        rs1: Reg,
-        imm: i32,
-    },
-    Store {
-        op: StoreOp,
-        rs1: Reg,
-        rs2: Reg,
-        imm: i32,
-    },
-    Branch {
-        op: BranchOp,
-        rs1: Reg,
-        rs2: Reg,
-        imm: i32,
-    },
-    Lui {
-        rd: Reg,
-        imm: i32,
-    },
-    Auipc {
-        rd: Reg,
-        imm: i32,
-    },
-    Jal {
-        rd: Reg,
-        imm: i32,
-    },
-    Jalr {
-        rd: Reg,
-        rs1: Reg,
-        imm: i32,
-    },
+    /// `rd = rs1 op rs2`.
+    AluReg { op: AluOp, rd: Reg, rs1: Reg, rs2: Reg },
+    /// `rd = rs1 op imm`.
+    AluImm { op: AluOp, rd: Reg, rs1: Reg, imm: i32 },
+    /// `rd = mem[rs1 + imm]`.
+    Load { op: LoadOp, rd: Reg, rs1: Reg, imm: i32 },
+    /// `mem[rs1 + imm] = rs2`.
+    Store { op: StoreOp, rs1: Reg, rs2: Reg, imm: i32 },
+    /// `if rs1 op rs2 { pc = pc + imm }`.
+    Branch { op: BranchOp, rs1: Reg, rs2: Reg, imm: i32 },
+    /// `rd = imm`.
+    Lui { rd: Reg, imm: i32 },
+    /// `rd = pc + imm`.
+    Auipc { rd: Reg, imm: i32 },
+    /// `rd = pc + 4; pc = pc + imm`.
+    Jal { rd: Reg, imm: i32 },
+    /// `rd = pc + 4; pc = (rs1 + imm) & !1`.
+    Jalr { rd: Reg, rs1: Reg, imm: i32 },
+    /// Memory ordering fence.
     Fence,
+    /// Environment call.
     Ecall,
+    /// Breakpoint.
     Ebreak,
 }
