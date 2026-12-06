@@ -53,3 +53,47 @@ impl fmt::Display for DecodeError {
 }
 
 impl std::error::Error for DecodeError {}
+
+#[cfg(test)]
+mod test {
+
+    use super::*;
+    use crate::reg::test_reg;
+
+    #[test]
+    fn simple_extractors_known_words() {
+        struct Case {
+            word: u32,
+            opcode: u32,
+            rd: Reg,
+            funct3: u32,
+            rs1: Reg,
+            rs2: Reg,
+            funct7: u32,
+        }
+
+        let cases = [
+            // sub x5, x6, x7
+            Case {
+                word: 0x407302B3,
+                opcode: 0x33,
+                rd: test_reg(5),
+                funct3: 0,
+                rs1: test_reg(6),
+                rs2: test_reg(7),
+                funct7: 0x20,
+            },
+            // TODO: Add more real world cases
+        ];
+
+        for case in cases {
+            let word = case.word;
+            assert_eq!(opcode(word), case.opcode, "opcode of {word:#010x}");
+            assert_eq!(rd(word), case.rd, "rd of {word:#010x}");
+            assert_eq!(funct3(word), case.funct3, "funct3 of {word:#010x}");
+            assert_eq!(rs1(word), case.rs1, "rs1 of {word:#010x}");
+            assert_eq!(rs2(word), case.rs2, "rs2 of {word:#010x}");
+            assert_eq!(funct7(word), case.funct7, "funct7 of {word:#010x}");
+        }
+    }
+}
