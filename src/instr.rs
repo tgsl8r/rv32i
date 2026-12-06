@@ -58,13 +58,14 @@
 //! ```
 //!
 //! - If the condition is true then `pc = pc + offset` where offset is label
-//!   address - instruction address;
-//!   otherwise execution falls through to to the default `pc + 4`.
+//!   address - instruction address; otherwise execution falls through to to the
+//!   default `pc + 4`.
 //!
 //! ### Jumps: unconditional
 //!
 //! - `jal rd, offset`: `rd = pc + 4` (the return address), then `pc = pc +
-//!   offset`. With `rd = ra` it is a function call; with `rd = x0` it is a plain jump (`j label`).
+//!   offset`. With `rd = ra` it is a function call; with `rd = x0` it is a
+//!   plain jump (`j label`).
 //! - `jalr rd, imm(rs1)`: `target = (rs1 + imm) & !1`, `rd = pc + 4`, `pc =
 //!   target`. The destination comes from a register, so it is used for returns
 //!   (`ret` = `jalr x0, 0(ra)`), indirect calls, and far calls (`call` = `auipc
@@ -72,7 +73,8 @@
 //!
 //! ## System
 //!
-//! - `ecall`: request a service from the environment. In this simulator this used for exit and simple I/O.
+//! - `ecall`: request a service from the environment. In this simulator this
+//!   used for exit and simple I/O.
 //! - `ebreak`: debugger breakpoint
 //! - `fence`: orders memory accesses, a no-op on a single core.
 
