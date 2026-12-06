@@ -1,0 +1,77 @@
+//! # RV32I instructions
+//!
+//! Definitions of the RV32I base integer instructions. Each variant holds
+//! the operation identifier and fields extracted from the instruction (register
+//! ids and immediates).
+//!
+//! `rd` is the destination register, `rs1` and `rs2` are source registers,
+//! `imm` is an immediate (an operand extracted from the instruction word,
+//! sign-extended to 32 bits before use).
+//!
+//! ## Register-register ALU (R-type): `rd = rs1 op rs2`
+//!
+//! - `add`, `sub`: wrapping addition and subtraction.
+//! - `and`, `or`, `xor`: bitwise operations.
+//! - `sll`, `srl`, `sra`: shift left, logical shift right (fills with 0),
+//!   arithmetic shift right (fills with the sign bit). The low 5 bits of `rs2`
+//!   give the shift amount.
+//! - `slt`, `sltu`: set `rd` to 1 if `rs1 < rs2` (signed or unsigned),
+//!   otherwise 0.
+//!
+//! ## Register-immediate ALU (I-type): `rd = rs1 op imm`
+//!
+//! The same operations with a 12-bit immediate (-2048 to 2047) in place of
+//! `rs2`: `addi`, `andi`, `ori`, `xori`, `slti`, `sltiu`. Subtract using `addi`
+//! with a negative immediate.
+//!
+//! ## Loads (I-type): `rd = memory[rs1 + imm]`
+//!
+//! - `lw` loads 32 bits, `lh` 16 bits, `lb` 8 bits. `lh` and `lb` sign-extend.
+//! - `lhu` and `lbu` zero-extend instead.
+//!
+//! ## Stores (S-type): `memory[rs1 + imm] = rs2`
+//!
+//! - `sw`, `sh`, `sb` write the low 32, 16 or 8 bits of `rs2`.
+//!
+//! ## Upper immediates (U-type)
+//!
+//! Upper types help to build 32 bit values from immediates which are always
+//! smaller by inserting its immediate into the high 20 bits of a register which
+//! you can then add to.
+//!
+//! - `lui rd, imm`: `rd = imm << 12`. The immediate is the upper 20 bits of a
+//!   value.
+//! - `auipc rd, imm`: `rd = pc + (imm << 12)`. Used to build pc-relative
+//!   addresses.
+//!
+//! ## Branches (B-type) and jumps (`jal`, `jalr`)
+//!
+//! ### Branches: conditional
+//!
+//! ```text
+//! beq  rs1, rs2, label    if rs1 == rs2
+//! bne  rs1, rs2, label    if rs1 != rs2
+//! blt  rs1, rs2, label    if rs1 <  rs2  (signed)
+//! bge  rs1, rs2, label    if rs1 >= rs2  (signed)
+//! bltu rs1, rs2, label    if rs1 <  rs2  (unsigned)
+//! bgeu rs1, rs2, label    if rs1 >= rs2  (unsigned)
+//! ```
+//!
+//! - If the condition is true then `pc = pc + offset` where offset is label
+//!   address - instruction address;
+//!   otherwise execution falls through to to the default `pc + 4`.
+//!
+//! ### Jumps: unconditional
+//!
+//! - `jal rd, offset`: `rd = pc + 4` (the return address), then `pc = pc +
+//!   offset`. With `rd = ra` it is a function call; with `rd = x0` it is a plain jump (`j label`).
+//! - `jalr rd, imm(rs1)`: `target = (rs1 + imm) & !1`, `rd = pc + 4`, `pc =
+//!   target`. The destination comes from a register, so it is used for returns
+//!   (`ret` = `jalr x0, 0(ra)`), indirect calls, and far calls (`call` = `auipc
+//!   ra, hi` + `jalr ra, lo(ra)`).
+//!
+//! ## System
+//!
+//! - `ecall`: request a service from the environment. In this simulator this used for exit and simple I/O.
+//! - `ebreak`: debugger breakpoint
+//! - `fence`: orders memory accesses, a no-op on a single core.
