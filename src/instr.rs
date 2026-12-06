@@ -80,47 +80,75 @@
 
 use crate::reg::Reg;
 
-/// ALU Operations perform arithmetic and logic operations
+/// ALU Operations perform arithmetic and logic operations.
+/// `a` is `rs1`. `b` is `rs2` for [`Instr::AluReg`] and `imm` for
+/// [`Instr::AluImm`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AluOp {
+    /// `rd = a + b`
     Add,
+    /// `rd = a - b`. Register form only: there is no `subi`
     Sub,
+    /// `rd = a << (b & 31)`. Logical left shift, zeros shifted in.
     Sll,
+    /// `rd = (a as i32) < (b as i32)` as 0 or 1. Signed comparison.
     Slt,
+    /// `rd = a < b` as 0 or 1. Unsigned comparison.
     Sltu,
+    /// `rd = a ^ b`
     Xor,
+    /// `rd = a >> (b & 31)`. Logical right shift, zeros shifted in.
     Srl,
+    /// `rd = (a as i32) >> (b & 31)`. Arithmetic right shift.
     Sra,
+    /// `rd = a | b`
     Or,
+    /// `rd = a & b`
     And,
 }
 
 /// Load Operations load from memory
+/// where addr = regs[rs1] + imm
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadOp {
+    /// `rd = sext(mem8[addr])`
     Lb,
+    /// `rd = sext(mem16[addr])`
     Lh,
+    /// `rd = mem32[addr]`
     Lw,
+    /// `rd = zext(mem8[addr])`
     Lbu,
+    /// `rd = zext(mem16[addr])`
     Lhu,
 }
 
 /// Store Operations write to memory
+/// where addr = regs[rs1] + imm
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoreOp {
+    /// `mem8[addr] = rs2 & 0xFF`
     Sb,
+    /// `mem16[addr] = rs2 & 0xFFFF`
     Sh,
+    /// `mem32[addr] = rs2`
     Sw,
 }
 
 /// Branch Operations conditionally modify the program counter
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BranchOp {
+    /// if `rs1 == rs2`
     Beq,
+    /// if `rs1 != rs2`
     Bne,
+    /// if `(rs1 as i32) < (rs2 as i32)`. Signed.
     Blt,
+    /// if `(rs1 as i32) >= (rs2 as i32)`. Signed.
     Bge,
+    /// if `rs1 < rs2`. Unsigned.
     Bltu,
+    /// if `rs1 >= rs2`. Unsigned.
     Bgeu,
 }
 
