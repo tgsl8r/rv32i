@@ -72,7 +72,7 @@ const ABI_NAMES: [&str; Reg::COUNT] = [
 ];
 
 #[cfg(test)]
-pub(crate) fn x(n: u8) -> Reg {
+pub(crate) fn test_reg(n: u8) -> Reg {
     Reg::new(n).expect("test register out of range")
 }
 
@@ -98,16 +98,16 @@ mod tests {
     #[test]
     fn from_bits_matches_new_for_every_valid_number() {
         for n in 0..32u8 {
-            assert_eq!(Reg::from_bits(u32::from(n)), x(n));
+            assert_eq!(Reg::from_bits(u32::from(n)), test_reg(n));
         }
     }
 
     #[test]
     fn from_bits_keeps_only_the_low_five_bits() {
-        assert_eq!(Reg::from_bits(32), x(0));
-        assert_eq!(Reg::from_bits(33), x(1));
-        assert_eq!(Reg::from_bits(0xFFFF_FFE0), x(0));
-        assert_eq!(Reg::from_bits(0xFFFF_FFFF), x(31));
+        assert_eq!(Reg::from_bits(32), test_reg(0));
+        assert_eq!(Reg::from_bits(33), test_reg(1));
+        assert_eq!(Reg::from_bits(0xFFFF_FFE0), test_reg(0));
+        assert_eq!(Reg::from_bits(0xFFFF_FFFF), test_reg(31));
     }
 
     #[test]
@@ -124,15 +124,15 @@ mod tests {
 
     #[test]
     fn index_returns_the_register_number() {
-        assert_eq!(x(0).index(), 0);
-        assert_eq!(x(1).index(), 1);
-        assert_eq!(x(31).index(), 31);
+        assert_eq!(test_reg(0).index(), 0);
+        assert_eq!(test_reg(1).index(), 1);
+        assert_eq!(test_reg(31).index(), 31);
     }
 
     #[test]
     fn index_round_trips_through_new() {
         for n in 0..32u8 {
-            assert_eq!(x(n).index(), usize::from(n));
+            assert_eq!(test_reg(n).index(), usize::from(n));
         }
     }
 
@@ -163,31 +163,34 @@ mod tests {
             (31, "x31; t6"),
         ];
         for (n, name) in expected {
-            assert_eq!(x(n).to_string(), name, "x{n}");
+            assert_eq!(test_reg(n).to_string(), name, "x{n}");
         }
     }
 
     #[test]
     fn display_works_with_format_macros() {
-        assert_eq!(format!("{}", x(10)), "x10; a0");
-        assert_eq!(format!("{} <- {}", x(1), x(2)), "x1; ra <- x2; sp");
+        assert_eq!(format!("{}", test_reg(10)), "x10; a0");
+        assert_eq!(
+            format!("{} <- {}", test_reg(1), test_reg(2)),
+            "x1; ra <- x2; sp"
+        );
     }
 
     #[test]
     fn registers_compare_by_number() {
-        assert_eq!(x(5), x(5));
-        assert_ne!(x(5), x(6));
+        assert_eq!(test_reg(5), test_reg(5));
+        assert_ne!(test_reg(5), test_reg(6));
     }
 
     #[test]
     fn registers_are_copy() {
-        let a = x(7);
+        let a = test_reg(7);
         let b = a; // would be a move error without Copy
         assert_eq!(a, b);
     }
 
     #[test]
     fn debug_output_names_the_type() {
-        assert!(format!("{:?}", x(3)).contains("Reg"));
+        assert!(format!("{:?}", test_reg(3)).contains("Reg"));
     }
 }
