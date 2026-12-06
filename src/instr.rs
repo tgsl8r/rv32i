@@ -76,6 +76,8 @@
 //! - `ebreak`: debugger breakpoint
 //! - `fence`: orders memory accesses, a no-op on a single core.
 
+use crate::reg::Reg;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AluOp {
     Add,
@@ -114,4 +116,58 @@ pub enum BranchOp {
     Bge,
     Bltu,
     Bgeu,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Instr {
+    AluReg {
+        op: AluOp,
+        rd: Reg,
+        rs1: Reg,
+        rs2: Reg,
+    },
+    AluImm {
+        op: AluOp,
+        rd: Reg,
+        rs1: Reg,
+        imm: i32,
+    },
+    Load {
+        op: LoadOp,
+        rd: Reg,
+        rs1: Reg,
+        imm: i32,
+    },
+    Store {
+        op: StoreOp,
+        rs1: Reg,
+        rs2: Reg,
+        imm: i32,
+    },
+    Branch {
+        op: BranchOp,
+        rs1: Reg,
+        rs2: Reg,
+        imm: i32,
+    },
+    Lui {
+        rd: Reg,
+        imm: i32,
+    },
+    Auipc {
+        rd: Reg,
+        imm: i32,
+    },
+    Jal {
+        rd: Reg,
+        imm: i32,
+    },
+    Jalr {
+        rd: Reg,
+        rs1: Reg,
+        imm: i32,
+    },
+    Fence,
+    Ecall,
+    Ebreak,
 }
