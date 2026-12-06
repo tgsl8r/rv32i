@@ -80,6 +80,7 @@
 
 use crate::reg::Reg;
 
+/// ALU Operations perform arithmetic and logic operations
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AluOp {
     Add,
@@ -94,6 +95,7 @@ pub enum AluOp {
     And,
 }
 
+/// Load Operations load from memory
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadOp {
     Lb,
@@ -103,6 +105,7 @@ pub enum LoadOp {
     Lhu,
 }
 
+/// Store Operations write to memory
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoreOp {
     Sb,
@@ -110,6 +113,7 @@ pub enum StoreOp {
     Sw,
 }
 
+/// Branch Operations conditionally modify the program counter
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BranchOp {
     Beq,
@@ -120,6 +124,7 @@ pub enum BranchOp {
     Bgeu,
 }
 
+/// All base instructions
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Instr {
     AluReg {
