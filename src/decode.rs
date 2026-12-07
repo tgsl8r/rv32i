@@ -56,6 +56,17 @@ fn imm_s(word: u32) -> i32 {
     sext(imm, 12) as i32
 }
 
+/// Extracts the immediate from an B-type instruction
+fn imm_b(word: u32) -> i32 {
+    // TODO: Do this better, maybe with masks?
+    let highest = field(word, 31, 31) << 12;
+    let high = field(word, 7, 7) << 11;
+    let mid = field(word, 30, 25) << 5;
+    let low = field(word, 11, 8) << 1;
+    let imm = highest | high | mid | low;
+    sext(imm, 13) as i32
+}
+
 /// Extracts the immediate from an U-type instruction
 fn imm_u(word: u32) -> i32 {
     let imm = field(word, 31, 12);
