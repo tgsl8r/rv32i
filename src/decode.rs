@@ -73,6 +73,17 @@ fn imm_u(word: u32) -> i32 {
     (imm << 12) as i32
 }
 
+/// Extracts the immediate from an J-type instruction
+fn imm_j(word: u32) -> i32 {
+    // TODO: Do this better, maybe with masks?
+    let highest = field(word, 31, 31) << 20;
+    let high = field(word, 19, 12) << 12;
+    let mid = field(word, 20, 20) << 11;
+    let low = field(word, 30, 21) << 1;
+    let imm = highest | high | mid | low;
+    sext(imm, 21) as i32
+}
+
 /// An error type for failed instruction decodes
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecodeError {
