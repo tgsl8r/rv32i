@@ -302,6 +302,31 @@ mod test {
     }
 
     #[test]
+    fn imm_b_known_words() {
+        let cases: [(u32, i32); 4] = [
+            (0x0020_8463, 8),     // beq x1, x2, 8
+            (0xFE20_8CE3, -8),    // beq x1, x2, -8
+            (0x7E00_0FE3, 4094),  // beq x0, x0, 4094
+            (0x8000_0063, -4096), // beq x0, x0, -4096
+        ];
+        for (word, expected) in cases {
+            assert_eq!(imm_b(word), expected, "imm_b of {word:#010x}");
+        }
+    }
+
+    #[test]
+    fn imm_j_known_words() {
+        let cases: [(u32, i32); 3] = [
+            (0x0100_00EF, 16),         // jal x1, 16
+            (0x7FFF_F06F, 1_048_574),  // jal x0, 1048574
+            (0x8000_006F, -1_048_576), // jal x0, -1048576
+        ];
+        for (word, expected) in cases {
+            assert_eq!(imm_j(word), expected, "imm_j of {word:#010x}");
+        }
+    }
+
+    #[test]
     fn imm_u_known_words() {
         let cases: [(u32, i32); 2] = [
             (0x0000_10B7, 4096),  // lui x1, 1
