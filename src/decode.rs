@@ -43,6 +43,14 @@ fn imm_i(word: u32) -> i32 {
     sext(field(word, 31, 20), 12) as i32
 }
 
+/// Extracts the immediate form an S-type instruction
+fn imm_s(word: u32) -> i32 {
+    let high = field(word, 31, 25); // imm[11:5]
+    let low = field(word, 11, 7); // imm[4:0]
+    let imm = (high << 5) | low;
+    sext(imm, 12) as i32
+}
+
 /// An error type for failed instruction decodes
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecodeError {
