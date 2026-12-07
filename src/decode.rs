@@ -34,6 +34,15 @@ fn funct7(word: u32) -> u32 {
     field(word, 31, 25)
 }
 
+// -----
+// Immediates are extracted from instructions and returned as signed 32 bit integers.
+// -----
+
+/// Extracts the immediate from an I-type instruction
+fn imm_i(word: u32) -> i32 {
+    sext(field(word, 31, 20), 12) as i32
+}
+
 /// An error type for failed instruction decodes
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecodeError {
