@@ -4,6 +4,11 @@ use crate::bits::{field, sext};
 use crate::reg::Reg;
 use std::fmt;
 
+// -----
+// Fields which are in the same location in all instruction format are extracted as unsigned 32 bit
+// integers or as register references.
+// -----
+
 /// Extracts the opcode from a 32 bit instruction
 fn opcode(word: u32) -> u32 {
     field(word, 6, 0)
@@ -299,8 +304,8 @@ mod test {
     #[test]
     fn imm_u_known_words() {
         let cases: [(u32, i32); 2] = [
-            (0x0000_10B7, 4096),  // lui x1, 1           (stored already shifted left by 12)
-            (0xFFFF_F0B7, -4096), // lui x1, 0xFFFFF     (0xFFFFF000 reinterpreted as i32)
+            (0x0000_10B7, 4096),  // lui x1, 1
+            (0xFFFF_F0B7, -4096), // lui x1, 0xFFFFF
         ];
         for (word, expected) in cases {
             assert_eq!(imm_u(word), expected, "imm_u of {word:#010x}");
