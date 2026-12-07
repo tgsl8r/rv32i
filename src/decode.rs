@@ -258,4 +258,16 @@ mod test {
             assert_eq!(funct7(word), case.funct7, "funct7 of {word:#010x}");
         }
     }
+
+    #[test]
+    fn imm_i_known_words() {
+        let cases: [(u32, i32); 3] = [
+            (0x8001_0093, -2048), // addi x1, x2, -2048
+            (0x7FF1_0093, 2047),  // addi x1, x2, 2047
+            (0xFFF1_3093, -1),    // sltiu x1, x2, -1
+        ];
+        for (word, expected) in cases {
+            assert_eq!(imm_i(word), expected, "imm_i of {word:#010x}");
+        }
+    }
 }
