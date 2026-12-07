@@ -289,4 +289,15 @@ mod test {
             assert_eq!(imm_s(word), expected, "imm_s of {word:#010x}");
         }
     }
+
+    #[test]
+    fn imm_u_known_words() {
+        let cases: [(u32, i32); 2] = [
+            (0x0000_10B7, 4096),  // lui x1, 1           (stored already shifted left by 12)
+            (0xFFFF_F0B7, -4096), // lui x1, 0xFFFFF     (0xFFFFF000 reinterpreted as i32)
+        ];
+        for (word, expected) in cases {
+            assert_eq!(imm_u(word), expected, "imm_u of {word:#010x}");
+        }
+    }
 }
