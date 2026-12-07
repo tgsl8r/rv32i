@@ -51,6 +51,12 @@ fn imm_s(word: u32) -> i32 {
     sext(imm, 12) as i32
 }
 
+/// Extracts the immediate from an U-type instruction
+fn imm_u(word: u32) -> i32 {
+    let imm = field(word, 31, 12);
+    (imm << 12) as i32
+}
+
 /// An error type for failed instruction decodes
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DecodeError {
