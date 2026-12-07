@@ -270,4 +270,15 @@ mod test {
             assert_eq!(imm_i(word), expected, "imm_i of {word:#010x}");
         }
     }
+
+    #[test]
+    fn imm_s_known_words() {
+        let cases: [(u32, i32); 2] = [
+            (0x0011_0223, 4),  // sb x1, 4(x2)
+            (0xFE11_2E23, -4), // sw x1, -4(x2)
+        ];
+        for (word, expected) in cases {
+            assert_eq!(imm_s(word), expected, "imm_s of {word:#010x}");
+        }
+    }
 }
