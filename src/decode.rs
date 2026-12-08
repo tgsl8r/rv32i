@@ -46,8 +46,34 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
             rs1: rs1(word),
             imm: imm_j(word),
         }),
+        BRANCH => decode_branch(word),
+        LOAD => decode_load(word),
+        STORE => decode_store(word),
+        OP_IMM => decode_op_imm(word),
+        OP => decode_op(word),
+        MEM => Ok(Instr::Fence),
+        SYS => decode_sys(word),
         _ => Err(DecodeError::Illegal(word)),
     }
+}
+
+fn decode_branch(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
+}
+fn decode_load(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
+}
+fn decode_store(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
+}
+fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
+}
+fn decode_op(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
+}
+fn decode_sys(word: u32) -> Result<Instr, DecodeError> {
+    todo!()
 }
 
 // -----
