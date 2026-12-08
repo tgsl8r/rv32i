@@ -20,6 +20,26 @@ const OP: u32 = 0b011_0011;
 const MEM: u32 = 0b000_1111;
 const SYS: u32 = 0b111_0011;
 
+/// Public interface to the decoder, accepts a single 32 bit word, returns
+/// the instuction object with the extracted fields or a DecodeError.
+pub fn decode(word: u32) -> Result<Instr, DecodeError> {
+    // 16-bit instructions unsupported
+    if field(word, 1, 0) != 0b11 {
+        return Err(DecodeError::Unsupported(word));
+    }
+    match opcode(word) {
+        LUI => Ok(Instr::Lui {
+            rd: rd(word),
+            imm: imm_u(word),
+        }),
+        AUIPC => Ok(Instr::Auipc {
+            rd: rd(word),
+            imm: imm_u(word),
+        }),
+        _ => Err(DecodeError::Illegal(word)),
+    }
+}
+
 // -----
 // Fields which are in the same location in all instruction format are extracted as unsigned 32 bit
 // integers or as register references.
