@@ -434,4 +434,22 @@ mod test {
             assert_eq!(imm_u(word), expected, "imm_u of {word:#010x}");
         }
     }
+
+    #[test]
+    fn decode_known_words() {
+        let cases: [(u32, Result<Instr, DecodeError>); 3] = [
+            (0xFFFF_FFFF, Err(DecodeError::Illegal(0xFFFF_FFFF))),
+            (0x0000_0001, Err(DecodeError::Unsupported(0x0000_0001))),
+            (
+                0x000010B7,
+                Ok(Instr::Lui {
+                    rd: test_reg(1),
+                    imm: 4096,
+                }),
+            ),
+        ];
+        for (word, expected) in cases {
+            assert_eq!(decode(word), expected, "decoded {word:#010x}");
+        }
+    }
 }
