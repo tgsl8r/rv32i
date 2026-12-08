@@ -21,10 +21,11 @@ const OP: u32 = 0b011_0011;
 const MEM: u32 = 0b000_1111;
 const SYS: u32 = 0b111_0011;
 
-/// Public interface to the decoder, accepts a single 32 bit word, returns
-/// the instuction object with the extracted fields or a DecodeError.
+/// Public interface to the decoder, accepts a single 32 bit word, returns the
+/// instuction object with the extracted fields or a DecodeError.
 pub fn decode(word: u32) -> Result<Instr, DecodeError> {
-    // Zero is explicitly reserved as illegal in the spec to catch attempts to execute empty memory
+    // Zero is explicitly reserved as illegal in the spec to catch attempts to
+    // execute empty memory
     if word == 0 {
         return Err(DecodeError::Illegal(word));
     }
@@ -33,23 +34,10 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
         return Err(DecodeError::Unsupported(word));
     }
     match opcode(word) {
-        LUI => Ok(Instr::Lui {
-            rd: rd(word),
-            imm: imm_u(word),
-        }),
-        AUIPC => Ok(Instr::Auipc {
-            rd: rd(word),
-            imm: imm_u(word),
-        }),
-        JAL => Ok(Instr::Jal {
-            rd: rd(word),
-            imm: imm_j(word),
-        }),
-        JALR => Ok(Instr::Jalr {
-            rd: rd(word),
-            rs1: rs1(word),
-            imm: imm_j(word),
-        }),
+        LUI => Ok(Instr::Lui { rd: rd(word), imm: imm_u(word) }),
+        AUIPC => Ok(Instr::Auipc { rd: rd(word), imm: imm_u(word) }),
+        JAL => Ok(Instr::Jal { rd: rd(word), imm: imm_j(word) }),
+        JALR => Ok(Instr::Jalr { rd: rd(word), rs1: rs1(word), imm: imm_j(word) }),
         BRANCH => decode_branch(word),
         LOAD => decode_load(word),
         STORE => decode_store(word),
@@ -76,12 +64,7 @@ fn decode_branch(word: u32) -> Result<Instr, DecodeError> {
         0b111 => BranchOp::Bgeu,
         _ => return Err(DecodeError::Illegal(word)),
     };
-    Ok(Instr::Branch {
-        op,
-        rs1: rs1(word),
-        rs2: rs2(word),
-        imm: imm_b(word),
-    })
+    Ok(Instr::Branch { op, rs1: rs1(word), rs2: rs2(word), imm: imm_b(word) })
 }
 
 fn decode_load(word: u32) -> Result<Instr, DecodeError> {
@@ -93,12 +76,7 @@ fn decode_load(word: u32) -> Result<Instr, DecodeError> {
         0b101 => LoadOp::Lhu,
         _ => return Err(DecodeError::Illegal(word)),
     };
-    Ok(Instr::Load {
-        op,
-        rd: rd(word),
-        rs1: rs1(word),
-        imm: imm_i(word),
-    })
+    Ok(Instr::Load { op, rd: rd(word), rs1: rs1(word), imm: imm_i(word) })
 }
 
 fn decode_store(word: u32) -> Result<Instr, DecodeError> {
@@ -108,12 +86,7 @@ fn decode_store(word: u32) -> Result<Instr, DecodeError> {
         0b010 => StoreOp::Sw,
         _ => return Err(DecodeError::Illegal(word)),
     };
-    Ok(Instr::Store {
-        op,
-        rs1: rs1(word),
-        rs2: rs2(word),
-        imm: imm_i(word),
-    })
+    Ok(Instr::Store { op, rs1: rs1(word), rs2: rs2(word), imm: imm_i(word) })
 }
 
 fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
@@ -135,12 +108,7 @@ fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
         }
         _ => unreachable!("funct3 is a 3-bit field and all eight values are handled"),
     };
-    Ok(Instr::AluImm {
-        op,
-        rd: rd(word),
-        rs1: rs1(word),
-        imm,
-    })
+    Ok(Instr::AluImm { op, rd: rd(word), rs1: rs1(word), imm })
 }
 
 fn decode_op(word: u32) -> Result<Instr, DecodeError> {
@@ -163,12 +131,7 @@ fn decode_op(word: u32) -> Result<Instr, DecodeError> {
         0b111 => AluOp::And,
         _ => unreachable!("funct3 is a 3-bit field and all eight values are handled"),
     };
-    Ok(Instr::AluReg {
-        op,
-        rd: rd(word),
-        rs1: rs1(word),
-        rs2: rs2(word),
-    })
+    Ok(Instr::AluReg { op, rd: rd(word), rs1: rs1(word), rs2: rs2(word) })
 }
 
 fn decode_sys(word: u32) -> Result<Instr, DecodeError> {
@@ -180,8 +143,8 @@ fn decode_sys(word: u32) -> Result<Instr, DecodeError> {
 }
 
 // -----
-// Fields which are in the same location in all instruction format are extracted as unsigned 32 bit
-// integers or as register references.
+// Fields which are in the same location in all instruction format are extracted
+// as unsigned 32 bit integers or as register references.
 // -----
 
 /// Extracts the opcode from a 32 bit instruction
@@ -215,7 +178,8 @@ fn funct7(word: u32) -> u32 {
 }
 
 // -----
-// Immediates are extracted from instructions and returned as signed 32 bit integers.
+// Immediates are extracted from instructions and returned as signed 32 bit
+// integers.
 // -----
 
 /// Extracts the immediate from an I-type instruction
@@ -297,7 +261,8 @@ mod test {
             funct7: u32,
         }
 
-        // test cases generated using llvm-mc to assemble instructions (see /utils/asm)
+        // test cases generated using llvm-mc to assemble instructions (see
+        // /utils/asm)
         let cases = [
             // sub x5, x6, x7
             Case {
