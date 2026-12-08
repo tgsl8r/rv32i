@@ -37,6 +37,15 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
             rd: rd(word),
             imm: imm_u(word),
         }),
+        JAL => Ok(Instr::Jal {
+            rd: rd(word),
+            imm: imm_j(word),
+        }),
+        JALR => Ok(Instr::Jalr {
+            rd: rd(word),
+            rs1: rs1(word),
+            imm: imm_j(word),
+        }),
         _ => Err(DecodeError::Illegal(word)),
     }
 }
