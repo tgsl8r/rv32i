@@ -70,8 +70,32 @@ fn decode_load(word: u32) -> Result<Instr, DecodeError> {
 fn decode_store(word: u32) -> Result<Instr, DecodeError> {
     todo!()
 }
+
 fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
-    todo!()
+    let (op, imm) = match funct3(word) {
+        0b000 => (AluOp::Add, imm_i(word)),
+        0b010 => (AluOp::Slt, imm_i(word)),
+        0b011 => (AluOp::Sltu, imm_i(word)),
+        0b100 => (AluOp::Xor, imm_i(word)),
+        0b110 => (AluOp::Or, imm_i(word)),
+        0b111 => (AluOp::And, imm_i(word)),
+        0b001 | 0b101 => {
+            let shamt = field(word, 24, 20) as i32;
+            match (funct3(word), funct7(word)) {
+                (0b001, 0b000_0000) => (AluOp::Sll, shamt),
+                (0b101, 0b000_0000) => (AluOp::Srl, shamt),
+                (0b101, 0b010_0000) => (AluOp::Sra, shamt),
+                _ => return Err(DecodeError::Illegal(word)),
+            }
+        }
+        _ => unreachable!("funct3 is a 3-bit field and all eight values are handled"),
+    };
+    Ok(Instr::AluImm {
+        op,
+        rd: rd(word),
+        rs1: rs1(word),
+        imm,
+    })
 }
 
 fn decode_op(word: u32) -> Result<Instr, DecodeError> {
