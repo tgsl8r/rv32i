@@ -61,6 +61,11 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
     }
 }
 
+// -----
+// Grouped op decodes
+// TODO: Correctly return unsupported instead of illegal where appropriate
+// -----
+
 fn decode_branch(word: u32) -> Result<Instr, DecodeError> {
     let op = match funct3(word) {
         0b000 => BranchOp::Beq,
