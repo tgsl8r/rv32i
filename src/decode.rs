@@ -62,8 +62,23 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
 }
 
 fn decode_branch(word: u32) -> Result<Instr, DecodeError> {
-    todo!()
+    let op = match funct3(word) {
+        0b000 => BranchOp::Beq,
+        0b001 => BranchOp::Bne,
+        0b100 => BranchOp::Blt,
+        0b101 => BranchOp::Bge,
+        0b110 => BranchOp::Bltu,
+        0b111 => BranchOp::Bgeu,
+        _ => return Err(DecodeError::Illegal(word)),
+    };
+    Ok(Instr::Branch {
+        op,
+        rs1: rs1(word),
+        rs2: rs2(word),
+        imm: imm_b(word),
+    })
 }
+
 fn decode_load(word: u32) -> Result<Instr, DecodeError> {
     todo!()
 }
