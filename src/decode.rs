@@ -80,8 +80,22 @@ fn decode_branch(word: u32) -> Result<Instr, DecodeError> {
 }
 
 fn decode_load(word: u32) -> Result<Instr, DecodeError> {
-    todo!()
+    let op = match funct3(word) {
+        0b000 => LoadOp::Lb,
+        0b001 => LoadOp::Lh,
+        0b010 => LoadOp::Lw,
+        0b100 => LoadOp::Lbu,
+        0b101 => LoadOp::Lhu,
+        _ => return Err(DecodeError::Illegal(word)),
+    };
+    Ok(Instr::Load {
+        op,
+        rd: rd(word),
+        rs1: rs1(word),
+        imm: imm_i(word),
+    })
 }
+
 fn decode_store(word: u32) -> Result<Instr, DecodeError> {
     todo!()
 }
