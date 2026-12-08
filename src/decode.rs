@@ -167,7 +167,11 @@ fn decode_op(word: u32) -> Result<Instr, DecodeError> {
 }
 
 fn decode_sys(word: u32) -> Result<Instr, DecodeError> {
-    todo!()
+    match funct7(word) {
+        0b000_0000 => Ok(Instr::Ecall),
+        0b000_0001 => Ok(Instr::Ebreak),
+        _ => Err(DecodeError::Illegal(word)),
+    }
 }
 
 // -----
