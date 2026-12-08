@@ -97,7 +97,18 @@ fn decode_load(word: u32) -> Result<Instr, DecodeError> {
 }
 
 fn decode_store(word: u32) -> Result<Instr, DecodeError> {
-    todo!()
+    let op = match funct3(word) {
+        0b000 => StoreOp::Sb,
+        0b001 => StoreOp::Sh,
+        0b010 => StoreOp::Sw,
+        _ => return Err(DecodeError::Illegal(word)),
+    };
+    Ok(Instr::Store {
+        op,
+        rs1: rs1(word),
+        rs2: rs2(word),
+        imm: imm_i(word),
+    })
 }
 
 fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
