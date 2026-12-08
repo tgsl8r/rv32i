@@ -5,6 +5,22 @@ use crate::reg::Reg;
 use std::fmt;
 
 // -----
+// All opcodes
+// -----
+
+const LUI: u32 = 0b011_0111;
+const AUIPC: u32 = 0b001_0111;
+const JAL: u32 = 0b110_1111;
+const JALR: u32 = 0b110_0111;
+const BRANCH: u32 = 0b110_0011;
+const LOAD: u32 = 0b000_0011;
+const STORE: u32 = 0b010_0011;
+const OP_IMM: u32 = 0b001_0011;
+const OP: u32 = 0b011_0011;
+const MEM: u32 = 0b000_1111;
+const SYS: u32 = 0b111_0011;
+
+// -----
 // Fields which are in the same location in all instruction format are extracted as unsigned 32 bit
 // integers or as register references.
 // -----
