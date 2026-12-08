@@ -1,6 +1,7 @@
 //! The instruction decoder
 
 use crate::bits::{field, sext};
+use crate::instr::Instr;
 use crate::reg::Reg;
 use std::fmt;
 
