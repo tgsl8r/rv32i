@@ -24,6 +24,10 @@ const SYS: u32 = 0b111_0011;
 /// Public interface to the decoder, accepts a single 32 bit word, returns
 /// the instuction object with the extracted fields or a DecodeError.
 pub fn decode(word: u32) -> Result<Instr, DecodeError> {
+    // Zero is explicitly reserved as illegal in the spec to catch attempts to execute empty memory
+    if word == 0 {
+        return Err(DecodeError::Illegal(word));
+    }
     // 16-bit instructions unsupported
     if field(word, 1, 0) != 0b11 {
         return Err(DecodeError::Unsupported(word));
