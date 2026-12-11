@@ -305,3 +305,63 @@ mod tests {
         assert!(std::mem::size_of::<Instr>() <= 16);
     }
 }
+
+#[cfg(test)]
+mod display_tests {
+    use super::*;
+    use crate::decode::decode;
+    use crate::reg::test_reg;
+
+    #[test]
+    fn alu_ops_have_the_right_mnemonics() {
+        let cases = [
+            (AluOp::Add, "add", "addi"),
+            (AluOp::Sll, "sll", "slli"),
+            (AluOp::Slt, "slt", "slti"),
+            (AluOp::Sltu, "sltu", "sltiu"), // not "sltui"
+            (AluOp::Xor, "xor", "xori"),
+            (AluOp::Srl, "srl", "srli"),
+            (AluOp::Sra, "sra", "srai"),
+            (AluOp::Or, "or", "ori"),
+            (AluOp::And, "and", "andi"),
+        ];
+        for (op, reg_form, imm_form) in cases {
+            assert_eq!(op.mnemonic(), reg_form, "{op:?}");
+            assert_eq!(op.mnemonic_imm(), imm_form, "{op:?}");
+        }
+        assert_eq!(AluOp::Sub.mnemonic(), "sub");
+    }
+
+    #[test]
+    fn memory_and_branch_ops_have_the_right_mnemonics() {
+        let loads = [
+            (LoadOp::Lb, "lb"),
+            (LoadOp::Lh, "lh"),
+            (LoadOp::Lw, "lw"),
+            (LoadOp::Lbu, "lbu"),
+            (LoadOp::Lhu, "lhu"),
+        ];
+        for (op, expected) in loads {
+            assert_eq!(op.mnemonic(), expected, "{op:?}");
+        }
+        let stores = [
+            (StoreOp::Sb, "sb"),
+            (StoreOp::Sh, "sh"),
+            (StoreOp::Sw, "sw"),
+        ];
+        for (op, expected) in stores {
+            assert_eq!(op.mnemonic(), expected, "{op:?}");
+        }
+        let branches = [
+            (BranchOp::Beq, "beq"),
+            (BranchOp::Bne, "bne"),
+            (BranchOp::Blt, "blt"),
+            (BranchOp::Bge, "bge"),
+            (BranchOp::Bltu, "bltu"),
+            (BranchOp::Bgeu, "bgeu"),
+        ];
+        for (op, expected) in branches {
+            assert_eq!(op.mnemonic(), expected, "{op:?}");
+        }
+    }
+}
