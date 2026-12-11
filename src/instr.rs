@@ -182,6 +182,17 @@ pub enum StoreOp {
     Sw,
 }
 
+impl StoreOp {
+    /// Returns the mnemonic name of each store operation
+    pub fn mnemonic(self) -> &'static str {
+        match self {
+            StoreOp::Sb => "sb",
+            StoreOp::Sh => "sh",
+            StoreOp::Sw => "sw",
+        }
+    }
+}
+
 /// Branch Operations conditionally modify the program counter
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BranchOp {
