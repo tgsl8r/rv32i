@@ -442,4 +442,26 @@ mod display_tests {
             assert_eq!(instr.to_string(), expected);
         }
     }
+
+    #[test]
+    fn lui_and_auipc_display_the_top_twenty_bits_in_hex() {
+        let cases = [
+            (0x0000_1000_u32, "0x1"),
+            (0x0000_0000, "0x0"),
+            (0x7FFF_F000, "0x7ffff"),
+            (0x8000_0000, "0x80000"),
+            (0xFFFF_F000, "0xfffff"),
+        ];
+        for (imm, operand) in cases {
+            let imm = imm as i32;
+            assert_eq!(
+                Instr::Lui { rd: test_reg(1), imm }.to_string(),
+                format!("lui ra, {operand}")
+            );
+            assert_eq!(
+                Instr::Auipc { rd: test_reg(1), imm }.to_string(),
+                format!("auipc ra, {operand}")
+            );
+        }
+    }
 }
