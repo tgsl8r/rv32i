@@ -364,4 +364,41 @@ mod display_tests {
             assert_eq!(op.mnemonic(), expected, "{op:?}");
         }
     }
+
+    #[test]
+    fn alu_reg_displays_as_op_rd_rs1_rs2() {
+        let instr = Instr::AluReg {
+            op: AluOp::Add,
+            rd: test_reg(1),
+            rs1: test_reg(2),
+            rs2: test_reg(3),
+        };
+        assert_eq!(instr.to_string(), "add ra, sp, gp");
+        let instr = Instr::AluReg {
+            op: AluOp::Sub,
+            rd: test_reg(5),
+            rs1: test_reg(6),
+            rs2: test_reg(7),
+        };
+        assert_eq!(instr.to_string(), "sub t0, t1, t2");
+    }
+
+    #[test]
+    fn alu_imm_displays_with_the_immediate_mnemonic() {
+        let cases = [
+            (AluOp::Add, -5, "addi ra, sp, -5"),
+            (AluOp::Slt, -5, "slti ra, sp, -5"),
+            (AluOp::Sltu, -1, "sltiu ra, sp, -1"),
+            (AluOp::Xor, 255, "xori ra, sp, 255"),
+            (AluOp::Or, 7, "ori ra, sp, 7"),
+            (AluOp::And, 2047, "andi ra, sp, 2047"),
+            (AluOp::Sll, 3, "slli ra, sp, 3"),
+            (AluOp::Srl, 31, "srli ra, sp, 31"),
+            (AluOp::Sra, 3, "srai ra, sp, 3"),
+        ];
+        for (op, imm, expected) in cases {
+            let instr = Instr::AluImm { op, rd: test_reg(1), rs1: test_reg(2), imm };
+            assert_eq!(instr.to_string(), expected);
+        }
+    }
 }
