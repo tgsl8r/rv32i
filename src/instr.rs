@@ -269,7 +269,7 @@ impl fmt::Display for Instr {
                 write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
             }
             Instr::Store { op, rs1, rs2, imm } => {
-                write!(f, "{} {rs1}, {rs2}, {imm}", op.mnemonic())
+                write!(f, "{} {rs2}, {imm}({rs1})", op.mnemonic())
             }
             Instr::Branch { op, rs1, rs2, imm } => {
                 write!(f, "{} {rs1}, {rs2}, {imm}", op.mnemonic())
