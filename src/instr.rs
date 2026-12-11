@@ -157,6 +157,19 @@ pub enum LoadOp {
     Lhu,
 }
 
+impl LoadOp {
+    /// Returns the mnemonic name of each load operation
+    pub fn mnemonic(self) -> &'static str {
+        match self {
+            LoadOp::Lb => "lb",
+            LoadOp::Lh => "lh",
+            LoadOp::Lw => "lw",
+            LoadOp::Lbu => "lbu",
+            LoadOp::Lhu => "lhu",
+        }
+    }
+}
+
 /// Store Operations write to memory
 /// where addr = regs[rs1] + imm
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
