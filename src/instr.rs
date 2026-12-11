@@ -107,6 +107,40 @@ pub enum AluOp {
     And,
 }
 
+impl AluOp {
+    /// Returns the mnemonic name of each reg operation
+    pub fn mnemonic(self) -> &'static str {
+        match self {
+            AluOp::Add => "add",
+            AluOp::Sub => "sub",
+            AluOp::Sll => "sll",
+            AluOp::Slt => "slt",
+            AluOp::Sltu => "sltu",
+            AluOp::Xor => "xor",
+            AluOp::Srl => "srl",
+            AluOp::Sra => "sra",
+            AluOp::Or => "or",
+            AluOp::And => "and",
+        }
+    }
+
+    /// Returns the mnemonic name of each imm operation
+    pub fn mnemonic_imm(self) -> &'static str {
+        match self {
+            AluOp::Add => "addi",
+            AluOp::Sub => todo!(),
+            AluOp::Sll => "slli",
+            AluOp::Slt => "slti",
+            AluOp::Sltu => "sltiu",
+            AluOp::Xor => "xori",
+            AluOp::Srl => "srli",
+            AluOp::Sra => "srai",
+            AluOp::Or => "ori",
+            AluOp::And => "andi",
+        }
+    }
+}
+
 /// Load Operations load from memory
 /// where addr = regs[rs1] + imm
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
