@@ -86,7 +86,7 @@ fn decode_store(word: u32) -> Result<Instr, DecodeError> {
         0b010 => StoreOp::Sw,
         _ => return Err(DecodeError::Illegal(word)),
     };
-    Ok(Instr::Store { op, rs1: rs1(word), rs2: rs2(word), imm: imm_i(word) })
+    Ok(Instr::Store { op, rs1: rs1(word), rs2: rs2(word), imm: imm_s(word) })
 }
 
 fn decode_op_imm(word: u32) -> Result<Instr, DecodeError> {
