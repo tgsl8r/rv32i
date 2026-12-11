@@ -30,7 +30,7 @@ impl Reg {
 
 impl fmt::Display for Reg {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "x{}; {}", self.index(), ABI_NAMES[self.index()])
+        write!(f, "{}", ABI_NAMES[self.index()])
     }
 }
 
@@ -146,21 +146,21 @@ mod tests {
     #[test]
     fn display_uses_abi_names_at_the_boundaries_of_each_group() {
         let expected = [
-            (0, "x0; zero"),
-            (1, "x1; ra"),
-            (2, "x2; sp"),
-            (3, "x3; gp"),
-            (4, "x4; tp"),
-            (5, "x5; t0"),
-            (7, "x7; t2"),
-            (8, "x8; s0"),
-            (9, "x9; s1"),
-            (10, "x10; a0"),
-            (17, "x17; a7"),
-            (18, "x18; s2"),
-            (27, "x27; s11"),
-            (28, "x28; t3"),
-            (31, "x31; t6"),
+            (0, "zero"),
+            (1, "ra"),
+            (2, "sp"),
+            (3, "gp"),
+            (4, "tp"),
+            (5, "t0"),
+            (7, "t2"),
+            (8, "s0"),
+            (9, "s1"),
+            (10, "a0"),
+            (17, "a7"),
+            (18, "s2"),
+            (27, "s11"),
+            (28, "t3"),
+            (31, "t6"),
         ];
         for (n, name) in expected {
             assert_eq!(test_reg(n).to_string(), name, "x{n}");
@@ -169,11 +169,8 @@ mod tests {
 
     #[test]
     fn display_works_with_format_macros() {
-        assert_eq!(format!("{}", test_reg(10)), "x10; a0");
-        assert_eq!(
-            format!("{} <- {}", test_reg(1), test_reg(2)),
-            "x1; ra <- x2; sp"
-        );
+        assert_eq!(format!("{}", test_reg(10)), "a0");
+        assert_eq!(format!("{} <- {}", test_reg(1), test_reg(2)), "ra <- sp");
     }
 
     #[test]
