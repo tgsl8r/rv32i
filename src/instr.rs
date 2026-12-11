@@ -275,10 +275,12 @@ impl fmt::Display for Instr {
                 write!(f, "{} {rs1}, {rs2}, {imm}", op.mnemonic())
             }
             Instr::Lui { rd, imm } => {
-                write!(f, "lui {rd}, {imm}")
+                let val = *imm as u32 >> 12;
+                write!(f, "lui {rd}, {val:#x}")
             }
             Instr::Auipc { rd, imm } => {
-                write!(f, "auipc {rd}, {imm}")
+                let val = *imm as u32 >> 12;
+                write!(f, "auipc {rd}, {val:#x}")
             }
             Instr::Jal { rd, imm } => {
                 write!(f, "jal {rd}, {imm}")
