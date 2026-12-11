@@ -78,6 +78,8 @@
 //! - `ebreak`: debugger breakpoint
 //! - `fence`: orders memory accesses, a no-op on a single core.
 
+use core::fmt;
+
 use crate::reg::Reg;
 
 /// ALU Operations perform arithmetic and logic operations.
@@ -252,6 +254,43 @@ pub enum Instr {
     Ecall,
     /// Breakpoint.
     Ebreak,
+}
+
+impl fmt::Display for Instr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Instr::AluReg { op, rd, rs1, rs2 } => {
+                write!(f, "{} {rd}, {rs1}, {rs2}", op.mnemonic())
+            }
+            Instr::AluImm { op, rd, rs1, imm } => {
+                write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
+            }
+            Instr::Load { op, rd, rs1, imm } => {
+                write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
+            }
+            Instr::Store { op, rs1, rs2, imm } => {
+                write!(f, "{} {rs1}, {rs2}, {imm}", op.mnemonic())
+            }
+            Instr::Branch { op, rs1, rs2, imm } => {
+                write!(f, "{} {rs1}, {rs2}, {imm}", op.mnemonic())
+            }
+            Instr::Lui { rd, imm } => {
+                write!(f, "lui {rd}, {imm}")
+            }
+            Instr::Auipc { rd, imm } => {
+                write!(f, "auipc {rd}, {imm}")
+            }
+            Instr::Jal { rd, imm } => {
+                write!(f, "jal {rd}, {imm}")
+            }
+            Instr::Jalr { rd, rs1, imm } => {
+                write!(f, "jalr {rd}, {rs1}, {imm}")
+            }
+            Instr::Fence => write!(f, "fence"),
+            Instr::Ecall => write!(f, "ecall"),
+            Instr::Ebreak => write!(f, "ebreak"),
+        }
+    }
 }
 
 #[cfg(test)]
