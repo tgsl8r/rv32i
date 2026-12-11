@@ -263,7 +263,7 @@ impl fmt::Display for Instr {
                 write!(f, "{} {rd}, {rs1}, {rs2}", op.mnemonic())
             }
             Instr::AluImm { op, rd, rs1, imm } => {
-                write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
+                write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic_imm())
             }
             Instr::Load { op, rd, rs1, imm } => {
                 write!(f, "{} {rd}, {imm}({rs1})", op.mnemonic())
