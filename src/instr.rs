@@ -266,7 +266,7 @@ impl fmt::Display for Instr {
                 write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
             }
             Instr::Load { op, rd, rs1, imm } => {
-                write!(f, "{} {rd}, {rs1}, {imm}", op.mnemonic())
+                write!(f, "{} {rd}, {imm}({rs1})", op.mnemonic())
             }
             Instr::Store { op, rs1, rs2, imm } => {
                 write!(f, "{} {rs2}, {imm}({rs1})", op.mnemonic())
