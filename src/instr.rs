@@ -227,6 +227,7 @@ impl BranchOp {
 }
 
 /// All base instructions
+#[allow(missing_docs)]
 #[rustfmt::skip]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Instr {
