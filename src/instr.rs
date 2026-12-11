@@ -284,7 +284,7 @@ impl fmt::Display for Instr {
                 write!(f, "jal {rd}, {imm}")
             }
             Instr::Jalr { rd, rs1, imm } => {
-                write!(f, "jalr {rd}, {rs1}, {imm}")
+                write!(f, "jalr {rd}, {imm}({rs1})")
             }
             Instr::Fence => write!(f, "fence"),
             Instr::Ecall => write!(f, "ecall"),
