@@ -401,4 +401,45 @@ mod display_tests {
             assert_eq!(instr.to_string(), expected);
         }
     }
+
+    #[test]
+    fn load_displays_as_op_rd_offset_base() {
+        let cases = [
+            (LoadOp::Lw, -4, "lw a0, -4(sp)"),
+            (LoadOp::Lb, 0, "lb a0, 0(sp)"),
+            (LoadOp::Lhu, 2047, "lhu a0, 2047(sp)"),
+        ];
+        for (op, imm, expected) in cases {
+            let instr = Instr::Load { op, rd: test_reg(10), rs1: test_reg(2), imm };
+            assert_eq!(instr.to_string(), expected);
+        }
+    }
+
+    #[test]
+    fn store_displays_with_the_value_register_first() {
+        let cases = [
+            (StoreOp::Sw, 4, "sw ra, 4(sp)"),
+            (StoreOp::Sb, -4, "sb ra, -4(sp)"),
+            (StoreOp::Sh, 0, "sh ra, 0(sp)"),
+        ];
+        for (op, imm, expected) in cases {
+            // value = ra (rs2), base = sp (rs1)
+            let instr = Instr::Store { op, rs1: test_reg(2), rs2: test_reg(1), imm };
+            assert_eq!(instr.to_string(), expected);
+        }
+    }
+
+    #[test]
+    fn branch_displays_the_offset_in_signed_decimal() {
+        let cases = [
+            (BranchOp::Beq, -8, "beq ra, sp, -8"),
+            (BranchOp::Bne, 8, "bne ra, sp, 8"),
+            (BranchOp::Bltu, 4094, "bltu ra, sp, 4094"),
+            (BranchOp::Bgeu, -4096, "bgeu ra, sp, -4096"),
+        ];
+        for (op, imm, expected) in cases {
+            let instr = Instr::Branch { op, rs1: test_reg(1), rs2: test_reg(2), imm };
+            assert_eq!(instr.to_string(), expected);
+        }
+    }
 }
