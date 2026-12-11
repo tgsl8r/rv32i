@@ -510,4 +510,18 @@ mod test {
             assert_eq!(decode(word), expected, "decoded {word:#010x}");
         }
     }
+
+    #[test]
+    fn decode_never_panics() {
+        let mut x: u32 = 0x1234_5678;
+        for _ in 0..1_000_000 {
+            // xorshift32
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            if let Ok(instr) = decode(x) {
+                let _ = instr.to_string();
+            }
+        }
+    }
 }
