@@ -464,4 +464,23 @@ mod display_tests {
             );
         }
     }
+
+    #[test]
+    fn jumps_display_as_assembly() {
+        let jal = Instr::Jal { rd: test_reg(1), imm: 16 };
+        assert_eq!(jal.to_string(), "jal ra, 16");
+        let jal = Instr::Jal { rd: test_reg(0), imm: -1_048_576 };
+        assert_eq!(jal.to_string(), "jal zero, -1048576");
+        let jalr = Instr::Jalr { rd: test_reg(1), rs1: test_reg(2), imm: 4 };
+        assert_eq!(jalr.to_string(), "jalr ra, 4(sp)");
+        let jalr = Instr::Jalr { rd: test_reg(0), rs1: test_reg(1), imm: -4 };
+        assert_eq!(jalr.to_string(), "jalr zero, -4(ra)");
+    }
+
+    #[test]
+    fn instructions_without_operands_display_as_their_name() {
+        assert_eq!(Instr::Fence.to_string(), "fence");
+        assert_eq!(Instr::Ecall.to_string(), "ecall");
+        assert_eq!(Instr::Ebreak.to_string(), "ebreak");
+    }
 }
