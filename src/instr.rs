@@ -210,6 +210,20 @@ pub enum BranchOp {
     Bgeu,
 }
 
+impl BranchOp {
+    /// Returns the mnemonic name of each branch operation
+    pub fn mnemonic(self) -> &'static str {
+        match self {
+            BranchOp::Beq => "beq",
+            BranchOp::Bne => "bne",
+            BranchOp::Blt => "blt",
+            BranchOp::Bge => "bge",
+            BranchOp::Bltu => "bltu",
+            BranchOp::Bgeu => "bgeu",
+        }
+    }
+}
+
 /// All base instructions
 #[rustfmt::skip]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
