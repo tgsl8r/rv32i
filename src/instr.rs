@@ -483,4 +483,32 @@ mod display_tests {
         assert_eq!(Instr::Ecall.to_string(), "ecall");
         assert_eq!(Instr::Ebreak.to_string(), "ebreak");
     }
+
+    #[test]
+    fn decoded_words_display_correctly() {
+        let cases = [
+            (0x407302B3, "sub t0, t1, t2"),
+            (0x80010093, "addi ra, sp, -2048"),
+            (0xFFF13093, "sltiu ra, sp, -1"),
+            (0x40315093, "srai ra, sp, 3"),
+            (0x8005A503, "lw a0, -2048(a1)"),
+            (0x00110223, "sb ra, 4(sp)"),
+            (0xFE112E23, "sw ra, -4(sp)"),
+            (0xFE208CE3, "beq ra, sp, -8"),
+            (0x010000EF, "jal ra, 16"),
+            (0x8000006F, "jal zero, -1048576"),
+            (0x004100E7, "jalr ra, 4(sp)"),
+            (0x000010B7, "lui ra, 0x1"),
+            (0xFFFFF0B7, "lui ra, 0xfffff"),
+            (0x00001097, "auipc ra, 0x1"),
+            (0x0FF0000F, "fence"),
+            (0x00000073, "ecall"),
+            (0x00100073, "ebreak"),
+        ];
+        for (word, expected) in cases {
+            let instr =
+                decode(word).unwrap_or_else(|e| panic!("{word:#010x} failed to decode: {e:?}"));
+            assert_eq!(instr.to_string(), expected, "word {word:#010x}");
+        }
+    }
 }
