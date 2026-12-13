@@ -136,9 +136,11 @@ fn decode_op(word: u32) -> Result<Instr, DecodeError> {
 }
 
 fn decode_sys(word: u32) -> Result<Instr, DecodeError> {
-    match funct7(word) {
-        0b000_0000 => Ok(Instr::Ecall),
-        0b000_0001 => Ok(Instr::Ebreak),
+    match word {
+        0x0000_0073 => Ok(Instr::Ecall),
+        0x0010_0073 => Ok(Instr::Ebreak),
+        0x3020_0073 | 0x1050_0073 => Err(DecodeError::Unsupported(word)), // mret and wfi
+        _ if funct3(word) != 0 => Err(DecodeError::Unsupported(word)),    // CSR instructions
         _ => Err(DecodeError::Illegal(word)),
     }
 }
