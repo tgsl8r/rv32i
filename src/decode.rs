@@ -37,7 +37,7 @@ pub fn decode(word: u32) -> Result<Instr, DecodeError> {
         LUI => Ok(Instr::Lui { rd: rd(word), imm: imm_u(word) }),
         AUIPC => Ok(Instr::Auipc { rd: rd(word), imm: imm_u(word) }),
         JAL => Ok(Instr::Jal { rd: rd(word), imm: imm_j(word) }),
-        JALR => Ok(Instr::Jalr { rd: rd(word), rs1: rs1(word), imm: imm_j(word) }),
+        JALR => Ok(Instr::Jalr { rd: rd(word), rs1: rs1(word), imm: imm_i(word) }),
         BRANCH => decode_branch(word),
         LOAD => decode_load(word),
         STORE => decode_store(word),
