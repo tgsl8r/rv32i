@@ -116,6 +116,7 @@ fn decode_op(word: u32) -> Result<Instr, DecodeError> {
         0b000 => match funct7(word) {
             0b000_0000 => AluOp::Add,
             0b010_0000 => AluOp::Sub,
+            0b000_0001 => return Err(DecodeError::Unsupported(word)), // mul
             _ => return Err(DecodeError::Illegal(word)),
         },
         0b001 => AluOp::Sll,
