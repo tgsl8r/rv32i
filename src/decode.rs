@@ -530,4 +530,78 @@ mod test {
             }
         }
     }
+
+    #[test]
+    fn decode_rejects_unsupported_and_illegal_words() {
+        struct Case {
+            word: u32,
+            error: fn(u32) -> DecodeError,
+            what: &'static str,
+        }
+
+        let cases = [
+            // extension or privileged mode
+            Case {
+                word: 0x02B5_0533,
+                error: DecodeError::Unsupported,
+                what: "mul a0, a0, a1",
+            },
+            Case {
+                word: 0x3000_1073,
+                error: DecodeError::Unsupported,
+                what: "csrw mstatus, zero",
+            },
+            Case {
+                word: 0x3020_0073,
+                error: DecodeError::Unsupported,
+                what: "mret",
+            },
+            Case {
+                word: 0x1050_0073,
+                error: DecodeError::Unsupported,
+                what: "wfi",
+            },
+            Case {
+                word: 0x0000_0001,
+                error: DecodeError::Unsupported,
+                what: "16-bit c.nop in the low half",
+            },
+            // Not valid in any extension we know of, or RV64-only
+            Case {
+                word: 0x7E00_0033,
+                error: DecodeError::Illegal,
+                what: "OP with funct7 = 0111111",
+            },
+            Case {
+                word: 0x0200_1013,
+                error: DecodeError::Illegal,
+                what: "slli x0, x0, 32 (RV64 only)",
+            },
+            Case {
+                word: 0x0000_7003,
+                error: DecodeError::Illegal,
+                what: "load with funct3 = 111",
+            },
+            Case {
+                word: 0x0001_3083,
+                error: DecodeError::Illegal,
+                what: "ld ra, 0(sp) (RV64 only)",
+            },
+            Case {
+                word: 0x0000_1067,
+                error: DecodeError::Illegal,
+                what: "jalr with funct3 = 001",
+            },
+        ];
+
+        for c in cases {
+            assert_eq!(
+                decode(c.word),
+                Err((c.error)(c.word)),
+                "{} ({:#010x})",
+                c.what,
+                c.word
+            );
+        }
+    }
 }
