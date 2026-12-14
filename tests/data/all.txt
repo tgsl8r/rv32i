@@ -1,0 +1,60 @@
+lui ra, 0x0
+lui sp, 0x1
+lui gp, 0x7ffff
+lui tp, 0x80000
+lui t0, 0xfffff
+auipc t1, 0x0
+auipc t2, 0x1
+auipc s0, 0xfffff
+jal ra, 16
+jal t6, 1048574
+jal zero, -1048576
+jal t0, -4
+jalr ra, 4(sp)
+jalr t0, 2047(t1)
+jalr t2, -2048(s0)
+jalr zero, 0(ra)
+beq ra, sp, 8
+bne gp, tp, -8
+blt t0, t1, 4094
+bge t2, s0, -4096
+bltu s1, a0, 4
+bgeu t6, zero, -4
+lb ra, 0(sp)
+lh gp, -2048(tp)
+lw t0, 2047(t1)
+lbu t2, -1(s0)
+lhu s1, 4(a0)
+lw t6, -4(t6)
+sb ra, 0(sp)
+sh gp, -2048(tp)
+sw t0, 2047(t1)
+sw t6, -4(t5)
+addi ra, sp, -2048
+addi gp, tp, 2047
+addi zero, zero, 0
+slti t0, t1, -1
+sltiu t2, s0, -1
+sltiu s1, a0, 2047
+xori a1, a2, -1
+ori a3, a4, 255
+andi a5, a6, 2047
+slli a7, s2, 0
+slli s3, s4, 31
+srli s5, s6, 1
+srli s7, s8, 31
+srai s9, s10, 3
+srai s11, t3, 31
+add ra, sp, gp
+sub t0, t1, t2
+sll a0, a1, a2
+slt a3, a4, a5
+sltu a6, a7, s2
+xor s3, s4, s5
+srl s6, s7, s8
+sra s9, s10, s11
+or t3, t4, t5
+and t6, ra, sp
+fence
+ecall
+ebreak
