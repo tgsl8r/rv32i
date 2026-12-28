@@ -28,3 +28,23 @@ impl fmt::Display for Width {
         }
     }
 }
+
+/// Error thrown when bus access fails
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BusError {
+    /// The address is not a multiple of the access width
+    Misaligned {
+        /// The access address
+        add: u32,
+        /// The access width
+        width: Width,
+    },
+    /// Nothing is mapped at the address or access runs past the end of what is
+    /// mapped
+    AccessFault {
+        /// The access address
+        add: u32,
+        /// The access width
+        width: Width,
+    },
+}
