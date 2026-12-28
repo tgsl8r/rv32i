@@ -48,3 +48,16 @@ pub enum BusError {
         width: Width,
     },
 }
+
+impl fmt::Display for BusError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            BusError::Misaligned { add, width } => {
+                write!(f, "Access misaligned; address:{add:#010x}, width:{width}")
+            }
+            BusError::AccessFault { add, width } => {
+                write!(f, "Access fault; address:{add:#010x}, width:{width}")
+            }
+        }
+    }
+}
