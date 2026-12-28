@@ -18,3 +18,13 @@ impl Width {
         todo!()
     }
 }
+
+impl fmt::Display for Width {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Width::Byte => write!(f, "byte"),
+            Width::Half => write!(f, "halfword"),
+            Width::Word => write!(f, "word"),
+        }
+    }
+}
