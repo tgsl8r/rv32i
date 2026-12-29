@@ -65,3 +65,28 @@ impl fmt::Display for BusError {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn widths_cover_one_two_and_four_bytes() {
+        assert_eq!(Width::Byte.bytes(), 1);
+        assert_eq!(Width::Half.bytes(), 2);
+        assert_eq!(Width::Word.bytes(), 4);
+    }
+
+    #[test]
+    fn errors_mention_the_address_and_the_kind_of_failure() {
+        let misaligned = BusError::Misaligned { addr: 0x8000_0002, width: Width::Word }.to_string();
+        assert!(misaligned.contains("misaligned"), "{misaligned}");
+        assert!(misaligned.contains("word"), "{misaligned}");
+        assert!(misaligned.contains("0x80000002"), "{misaligned}");
+
+        let fault = BusError::AccessFault { addr: 0x10, width: Width::Byte }.to_string();
+        assert!(fault.contains("Access fault"), "{fault}");
+        assert!(fault.contains("byte"), "{fault}");
+        assert!(fault.contains("0x00000010"), "{fault}");
+    }
+}
