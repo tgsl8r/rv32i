@@ -117,4 +117,20 @@ mod tests {
         assert!(fault.contains("byte"), "{fault}");
         assert!(fault.contains("0x00000010"), "{fault}");
     }
+
+    /// A test Bus: remembers the last load it was asked for, can't store.
+    struct TestBus {
+        last_load: Option<(u32, Width)>,
+    }
+
+    impl Bus for TestBus {
+        fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError> {
+            self.last_load = Some((addr, width));
+            Ok(0xDEAD_BEEF)
+        }
+
+        fn store(&mut self, addr: u32, width: Width, _value: u32) -> Result<(), BusError> {
+            Err(BusError::AccessFault { addr, width })
+        }
+    }
 }
