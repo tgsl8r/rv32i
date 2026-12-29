@@ -39,7 +39,7 @@ pub enum BusError {
     /// The address is not a multiple of the access width
     Misaligned {
         /// The access address
-        add: u32,
+        addr: u32,
         /// The access width
         width: Width,
     },
@@ -47,7 +47,7 @@ pub enum BusError {
     /// mapped
     AccessFault {
         /// The access address
-        add: u32,
+        addr: u32,
         /// The access width
         width: Width,
     },
@@ -56,11 +56,11 @@ pub enum BusError {
 impl fmt::Display for BusError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            BusError::Misaligned { add, width } => {
-                write!(f, "Access misaligned; address:{add:#010x}, width:{width}")
+            BusError::Misaligned { addr, width } => {
+                write!(f, "Access misaligned; address:{addr:#010x}, width:{width}")
             }
-            BusError::AccessFault { add, width } => {
-                write!(f, "Access fault; address:{add:#010x}, width:{width}")
+            BusError::AccessFault { addr, width } => {
+                write!(f, "Access fault; address:{addr:#010x}, width:{width}")
             }
         }
     }
