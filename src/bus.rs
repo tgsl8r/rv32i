@@ -17,6 +17,15 @@ pub trait Bus {
     ///
     /// Returns a [`BusError`] if the access is misaligned, unmapped or fails.
     fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError>;
+
+    /// Reads the instruction word at `pc`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`BusError`] if the word cannot be loaded.
+    fn fetch(&mut self, pc: u32) -> Result<u32, BusError> {
+        self.load(pc, Width::Word)
+    }
 }
 
 /// The size of a memory access
