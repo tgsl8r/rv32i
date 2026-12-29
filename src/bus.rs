@@ -15,7 +15,11 @@ impl Width {
     /// The number of bytes this width includes
     #[must_use]
     pub const fn bytes(self) -> u32 {
-        todo!()
+        match self {
+            Width::Byte => 1,
+            Width::Half => 2,
+            Width::Word => 4,
+        }
     }
 }
 
