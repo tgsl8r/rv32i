@@ -1,5 +1,24 @@
 use std::fmt;
 
+/// Something the CPU can load from and store to (memory,peripheral,erc).
+///
+/// Every `Bus` has its own address space, starting at 0.
+pub trait Bus {
+    /// Reads `width` bytes at `addr` and returns them zero-extended to 32 bits.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`BusError`] if the access is misaligned, unmapped or fails.
+    fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError>;
+
+    /// Writes the low `width` bytes of `value` at `addr`.
+    ///
+    /// # Errors
+    ///
+    /// Returns a [`BusError`] if the access is misaligned, unmapped or fails.
+    fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError>;
+}
+
 /// The size of a memory access
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Width {
