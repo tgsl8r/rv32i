@@ -133,4 +133,11 @@ mod tests {
             Err(BusError::AccessFault { addr, width })
         }
     }
+
+    #[test]
+    fn fetch_is_a_word_load() {
+        let mut recorder = TestBus { last_load: None };
+        assert_eq!(recorder.fetch(0x100), Ok(0xDEAD_BEEF));
+        assert_eq!(recorder.last_load, Some((0x100, Width::Word)));
+    }
 }
