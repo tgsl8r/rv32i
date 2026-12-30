@@ -94,4 +94,13 @@ mod tests {
             Err(BusError::AccessFault { addr: 6, width: Width::Word })
         );
     }
+
+    #[test]
+    fn new_ram_is_zeroed_and_correct_size() {
+        let mut ram = Ram::new(16);
+        assert_eq!(ram.size(), 16);
+        for addr in (0..16).step_by(4) {
+            assert_eq!(ram.load(addr, Width::Word), Ok(0), "word at {addr}");
+        }
+    }
 }
