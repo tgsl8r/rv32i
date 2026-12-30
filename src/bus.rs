@@ -1,4 +1,5 @@
 use std::fmt;
+use std::ops::Range;
 
 /// Something the CPU can load from and store to (memory,peripheral,erc).
 ///
@@ -59,6 +60,13 @@ impl fmt::Display for Width {
             Width::Word => write!(f, "word"),
         }
     }
+}
+
+/// Return a range derived from an offset + a width or None if overflows
+pub fn byte_range(offset: u32, width: Width) -> Option<Range<usize>> {
+    let start = offset as usize;
+    let end = start.checked_add(width.bytes() as usize)?;
+    Some(start..end)
 }
 
 /// Error thrown when bus access fails
