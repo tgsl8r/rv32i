@@ -199,4 +199,12 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn a_misaligned_error_carries_the_address_and_width() {
+        assert_eq!(
+            check_alignment(0x1002, Width::Word),
+            Err(BusError::Misaligned { addr: 0x1002, width: Width::Word })
+        );
+    }
 }
