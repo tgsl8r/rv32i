@@ -1,7 +1,7 @@
 //! Ram is a block of general purpose read/write memory which implements Bus for
 //! usage by the CPU.
 
-use crate::bus::{Bus, BusError, Width, byte_range};
+use crate::bus::{Bus, BusError, Width, byte_range, check_alignment};
 
 /// A block of zero-initialised bytes.
 #[derive(Debug, Clone)]
@@ -40,6 +40,7 @@ impl Ram {
 
 impl Bus for Ram {
     fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError> {
+        check_alignment(addr, width)?;
         let mut buffer = [0u8; 4];
         let source = self.slice(addr, width)?;
         buffer[..source.len()].copy_from_slice(source);
@@ -47,6 +48,7 @@ impl Bus for Ram {
     }
 
     fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError> {
+        check_alignment(addr, width)?;
         let destination = self.slice_mut(addr, width)?;
         destination.copy_from_slice(&value.to_le_bytes()[..destination.len()]);
         Ok(())
