@@ -103,4 +103,24 @@ mod tests {
             assert_eq!(ram.load(addr, Width::Word), Ok(0), "word at {addr}");
         }
     }
+
+    #[test]
+    fn a_stored_word_is_little_endian() {
+        let mut ram = Ram::new(8);
+        ram.store(0, Width::Word, 0x1122_3344).expect("store");
+        // (address, contents)
+        let expected = [(0, 0x44), (1, 0x33), (2, 0x22), (3, 0x11)];
+        for (addr, byte) in expected {
+            assert_eq!(ram.load(addr, Width::Byte), Ok(byte), "byte at {addr}");
+        }
+        assert_eq!(ram.load(0, Width::Half), Ok(0x3344));
+        assert_eq!(ram.load(2, Width::Half), Ok(0x1122));
+    }
+
+    #[test]
+    fn a_loaded_word_is_little_endian() {
+        let mut ram = Ram::new(8);
+        ram.bytes[0..4].copy_from_slice(&[0xB3, 0x00, 0x31, 0x00]); // add ra, sp, gp
+        assert_eq!(ram.load(0, Width::Word), Ok(0x0031_00B3));
+    }
 }
