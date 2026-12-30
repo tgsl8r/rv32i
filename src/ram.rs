@@ -42,6 +42,12 @@ impl Bus for Ram {
         buffer[..source.len()].copy_from_slice(source);
         Ok(u32::from_le_bytes(buffer))
     }
+
+    fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError> {
+        let destination = self.slice_mut(addr, width)?;
+        destination.copy_from_slice(&value.to_le_bytes()[..destination.len()]);
+        Ok(())
+    }
 }
 
 #[cfg(test)]
