@@ -71,6 +71,20 @@ pub fn byte_range(offset: u32, width: Width) -> Option<Range<usize>> {
     Some(start..end)
 }
 
+/// Checks that `addr` is a multiple of the access width.
+/// Hardware actually does `addr & (width.bytes() - 1)`
+/// but we can just modulo
+///
+/// # Errors
+///
+/// Returns [`BusError::Misaligned`] if it is not.
+pub fn check_alignment(addr: u32, width: Width) -> Result<(), BusError> {
+    match addr % width.bytes() {
+        0 => Ok(()),
+        _ => Err(BusError::Misaligned { addr, width }),
+    }
+}
+
 /// Error thrown when bus access fails
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BusError {
