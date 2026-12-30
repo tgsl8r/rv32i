@@ -157,4 +157,43 @@ mod tests {
             assert_eq!(ram.load(8, width), Ok(value), "{width}");
         }
     }
+
+    #[test]
+    fn misaligned_accesses_fail() {
+        let mut ram = Ram::new(16);
+        ram.store(0, Width::Word, 0x1122_3344).expect("store");
+        for (addr, width) in [(1, Width::Word), (2, Width::Word), (3, Width::Half)] {
+            let error = BusError::Misaligned { addr, width };
+            assert_eq!(ram.load(addr, width), Err(error), "load {width} at {addr}");
+            assert_eq!(
+                ram.store(addr, width, 0xFFFF_FFFF),
+                Err(error),
+                "store {width} at {addr}"
+            );
+        }
+        assert_eq!(ram.load(0, Width::Word), Ok(0x1122_3344));
+        assert_eq!(ram.load(4, Width::Word), Ok(0));
+    }
+
+    #[test]
+    fn single_bytes_are_never_misaligned() {
+        let mut ram = Ram::new(4);
+        for addr in 0..4 {
+            ram.store(addr, Width::Byte, addr + 1).expect("store");
+        }
+        assert_eq!(ram.load(0, Width::Word), Ok(0x0403_0201));
+    }
+
+    #[test]
+    fn alignment_is_reported_before_range() {
+        let mut ram = Ram::new(8);
+        assert_eq!(
+            ram.load(9, Width::Word),
+            Err(BusError::Misaligned { addr: 9, width: Width::Word })
+        );
+        assert_eq!(
+            ram.load(8, Width::Word),
+            Err(BusError::AccessFault { addr: 8, width: Width::Word })
+        );
+    }
 }
