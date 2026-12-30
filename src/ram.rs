@@ -69,4 +69,14 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn slice_mut_follows_the_same_rules() {
+        let mut ram = Ram::new(8);
+        assert_eq!(ram.slice_mut(4, Width::Word).map(|s| s.len()), Ok(4));
+        assert_eq!(
+            ram.slice_mut(6, Width::Word).map(|s| s.len()),
+            Err(BusError::AccessFault { addr: 6, width: Width::Word })
+        );
+    }
 }
