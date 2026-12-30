@@ -150,4 +150,39 @@ mod tests {
         assert_eq!(recorder.fetch(0x100), Ok(0xDEAD_BEEF));
         assert_eq!(recorder.last_load, Some((0x100, Width::Word)));
     }
+
+    #[test]
+    fn alignment_follows_the_width() {
+        // (address, width, aligned?)
+        let cases = [
+            (0, Width::Byte, true),
+            (1, Width::Byte, true),
+            (3, Width::Byte, true),
+            (u32::MAX, Width::Byte, true),
+            (0, Width::Half, true),
+            (1, Width::Half, false),
+            (2, Width::Half, true),
+            (3, Width::Half, false),
+            (0xFFFF_FFFE, Width::Half, true),
+            (0, Width::Word, true),
+            (1, Width::Word, false),
+            (2, Width::Word, false),
+            (3, Width::Word, false),
+            (4, Width::Word, true),
+            (0xFFFF_FFFC, Width::Word, true),
+            (0xFFFF_FFFD, Width::Word, false),
+        ];
+        for (addr, width, aligned) in cases {
+            let expected = if aligned {
+                Ok(())
+            } else {
+                Err(BusError::Misaligned { addr, width })
+            };
+            assert_eq!(
+                check_alignment(addr, width),
+                expected,
+                "{width} at {addr:#x}"
+            );
+        }
+    }
 }
