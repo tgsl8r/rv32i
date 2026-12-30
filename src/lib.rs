@@ -4,4 +4,5 @@ pub mod bits;
 pub mod bus;
 pub mod decode;
 pub mod instr;
+pub mod ram;
 pub mod reg;
