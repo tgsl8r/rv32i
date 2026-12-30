@@ -1,4 +1,7 @@
-use crate::bus::{BusError, Width, byte_range};
+//! Ram is a block of general purpose read/write memory which implements Bus for
+//! usage by the CPU.
+
+use crate::bus::{Bus, BusError, Width, byte_range};
 
 /// A block of zero-initialised bytes.
 #[derive(Debug, Clone)]
