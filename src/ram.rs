@@ -34,3 +34,39 @@ impl Ram {
         self.bytes.get_mut(range).ok_or(fault)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn slice_returns_the_requested_bytes() {
+        let mut ram = Ram::new(8);
+        ram.bytes[2..6].copy_from_slice(&[10, 20, 30, 40]);
+        assert_eq!(ram.slice(2, Width::Byte), Ok(&[10][..]));
+        assert_eq!(ram.slice(2, Width::Half), Ok(&[10, 20][..]));
+        assert_eq!(ram.slice(2, Width::Word), Ok(&[10, 20, 30, 40][..]));
+    }
+
+    #[test]
+    fn slice_errors_on_bad_ranges() {
+        let ram = Ram::new(8);
+        assert!(ram.slice(7, Width::Byte).is_ok());
+        assert!(ram.slice(6, Width::Half).is_ok());
+        assert!(ram.slice(4, Width::Word).is_ok());
+        let cases = [
+            (8, Width::Byte),
+            (7, Width::Half),
+            (6, Width::Word),
+            (u32::MAX, Width::Byte),
+            (0xFFFF_FFFC, Width::Word),
+        ];
+        for (addr, width) in cases {
+            assert_eq!(
+                ram.slice(addr, width),
+                Err(BusError::AccessFault { addr, width }),
+                "{width} at {addr:#x}"
+            );
+        }
+    }
+}
