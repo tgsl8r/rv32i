@@ -35,6 +35,15 @@ impl Ram {
     }
 }
 
+impl Bus for Ram {
+    fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError> {
+        let mut buffer = [0u8; 4];
+        let source = self.slice(addr, width)?;
+        buffer[..source.len()].copy_from_slice(source);
+        Ok(u32::from_le_bytes(buffer))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
