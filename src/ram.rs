@@ -123,4 +123,21 @@ mod tests {
         ram.bytes[0..4].copy_from_slice(&[0xB3, 0x00, 0x31, 0x00]); // add ra, sp, gp
         assert_eq!(ram.load(0, Width::Word), Ok(0x0031_00B3));
     }
+
+    #[test]
+    fn stores_truncate_value_to_correct_width() {
+        let mut ram = Ram::new(8);
+        ram.store(1, Width::Byte, 0xAABB_CCDD).expect("store");
+        assert_eq!(ram.load(0, Width::Word), Ok(0x0000_DD00));
+        ram.store(4, Width::Half, 0xAABB_CCDD).expect("store");
+        assert_eq!(ram.load(4, Width::Word), Ok(0x0000_CCDD));
+    }
+
+    #[test]
+    fn loads_are_zero_extended() {
+        let mut ram = Ram::new(8);
+        ram.store(0, Width::Word, 0x8000_0080).expect("store");
+        assert_eq!(ram.load(0, Width::Byte), Ok(0x80)); // not 0xFFFF_FF80
+        assert_eq!(ram.load(2, Width::Half), Ok(0x8000)); // not 0xFFFF_8000
+    }
 }
