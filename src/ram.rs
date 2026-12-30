@@ -140,4 +140,18 @@ mod tests {
         assert_eq!(ram.load(0, Width::Byte), Ok(0x80)); // not 0xFFFF_FF80
         assert_eq!(ram.load(2, Width::Half), Ok(0x8000)); // not 0xFFFF_8000
     }
+
+    #[test]
+    fn every_width_round_trips() {
+        let cases = [
+            (Width::Byte, 0xAB),
+            (Width::Half, 0xBEEF),
+            (Width::Word, 0xDEAD_BEEF),
+        ];
+        for (width, value) in cases {
+            let mut ram = Ram::new(16);
+            ram.store(8, width, value).expect("store");
+            assert_eq!(ram.load(8, width), Ok(value), "{width}");
+        }
+    }
 }
