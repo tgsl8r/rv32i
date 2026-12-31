@@ -119,4 +119,23 @@ mod tests {
             Err(BusError::AccessFault { addr: 8, width: Width::Word })
         );
     }
+
+    #[test]
+    fn the_first_and_last_bytes_of_ram_work_and_the_next_ones_do_not() {
+        let mut bus = bus();
+        let last_word = RAM_BASE + RAM_SIZE - 4;
+        let last_byte = RAM_BASE + RAM_SIZE - 1;
+        bus.store(RAM_BASE, Width::Byte, 0x11).expect("first byte");
+        bus.store(last_word, Width::Word, 0x2222_2222)
+            .expect("last word");
+        assert_eq!(bus.load(RAM_BASE, Width::Byte), Ok(0x11));
+        assert_eq!(bus.load(last_byte, Width::Byte), Ok(0x22));
+        for addr in [RAM_BASE - 1, RAM_BASE + RAM_SIZE] {
+            assert_eq!(
+                bus.load(addr, Width::Byte),
+                Err(BusError::AccessFault { addr, width: Width::Byte }),
+                "{addr:#x}"
+            );
+        }
+    }
 }
