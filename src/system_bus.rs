@@ -16,3 +16,9 @@ struct Region {
     size: u32,
     target: Target,
 }
+/// System Bus containing an instance of every device.
+#[derive(Debug)]
+pub struct SystemBus<W: Write> {
+    ram: Ram,
+    uart: Uart<W>,
+}
