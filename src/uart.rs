@@ -32,6 +32,20 @@ impl<W: Write> Uart<W> {
     }
 }
 
+impl<W: Write> Bus for Uart<W> {
+    fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError> {
+        Err(BusError::AccessFault { addr, width })
+    }
+
+    fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError> {
+        if addr != 0 || width != Width::Byte {
+            return Err(BusError::AccessFault { addr, width });
+        }
+        self.writer.write_all(&[value as u8])?;
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use std::io;
