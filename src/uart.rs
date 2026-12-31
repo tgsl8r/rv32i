@@ -53,4 +53,30 @@ mod tests {
         uart.store(0, Width::Byte, 0x1234_5641).expect("store");
         assert_eq!(uart.writer(), b"A");
     }
+
+    #[test]
+    fn everything_else_is_an_access_fault_and_sends_nothing() {
+        let mut uart = Uart::new(Vec::new());
+        let stores = [
+            (0, Width::Half),
+            (0, Width::Word),
+            (1, Width::Byte),
+            (4, Width::Byte),
+        ];
+        for (addr, width) in stores {
+            assert_eq!(
+                uart.store(addr, width, 0x41),
+                Err(BusError::AccessFault { addr, width }),
+                "store {width} at {addr}"
+            );
+        }
+        for (addr, width) in [(0, Width::Byte), (0, Width::Word), (1, Width::Byte)] {
+            assert_eq!(
+                uart.load(addr, width),
+                Err(BusError::AccessFault { addr, width }),
+                "load {width} at {addr}"
+            );
+        }
+        assert!(uart.writer().is_empty());
+    }
 }
