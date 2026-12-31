@@ -68,3 +68,14 @@ impl<W: Write> SystemBus<W> {
         &self.uart
     }
 }
+
+impl<W: Write> Bus for SystemBus<W> {
+    fn load(&mut self, addr: u32, width: Width) -> Result<u32, BusError> {
+        match route(addr) {
+            None => Err(BusError::AccessFault { addr, width }),
+            Some((Target::Uart, offset)) => self.uart.load(offset, width),
+            Some((Target::Ram, offset)) => self.ram.load(offset, width),
+        }
+        .map_err(|e| e.with_addr(addr))
+    }
+}
