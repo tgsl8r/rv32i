@@ -103,6 +103,14 @@ pub enum BusError {
         /// The access width
         width: Width,
     },
+    /// The host refused an operation on behalf of the guest, must be
+    /// differentiated from a guest error
+    HostIo {
+        /// The device-relative address of the access.
+        addr: u32,
+        /// What kind of host error it was.
+        kind: std::io::ErrorKind,
+    },
 }
 
 impl fmt::Display for BusError {
@@ -113,6 +121,9 @@ impl fmt::Display for BusError {
             }
             BusError::AccessFault { addr, width } => {
                 write!(f, "Access fault; address:{addr:#010x}, width:{width}")
+            }
+            BusError::HostIo { addr, kind } => {
+                write!(f, "Host I/O error ({kind}); address:{addr:#010x}")
             }
         }
     }
