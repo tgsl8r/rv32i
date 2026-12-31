@@ -88,3 +88,35 @@ impl<W: Write> Bus for SystemBus<W> {
         .map_err(|e| e.with_addr(addr))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn bus() -> SystemBus<Vec<u8>> {
+        SystemBus::new(Vec::new())
+    }
+
+    #[test]
+    fn regions_do_not_overlap() {
+        let ram_end = RAM_BASE
+            .checked_add(RAM_SIZE)
+            .expect("RAM fits in the address space");
+        let uart_end = UART_BASE + UART_SIZE;
+        assert!(uart_end <= RAM_BASE || ram_end <= UART_BASE);
+    }
+
+    #[test]
+    fn ram_is_addressed_absolutely() {
+        let mut bus = bus();
+        bus.store(RAM_BASE + 8, Width::Word, 0xCAFE_F00D)
+            .expect("store");
+        assert_eq!(bus.load(RAM_BASE + 8, Width::Word), Ok(0xCAFE_F00D));
+        assert_eq!(bus.load(RAM_BASE, Width::Word), Ok(0));
+        // The same offset without the base is not RAM.
+        assert_eq!(
+            bus.load(8, Width::Word),
+            Err(BusError::AccessFault { addr: 8, width: Width::Word })
+        );
+    }
+}
