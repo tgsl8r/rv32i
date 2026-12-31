@@ -1,3 +1,5 @@
+use std::io::Write;
+
 use crate::bus::{Bus, BusError, Width};
 use crate::ram::Ram;
 use crate::uart::Uart;
@@ -45,4 +47,24 @@ fn route(addr: u32) -> Option<(Target, u32)> {
 pub struct SystemBus<W: Write> {
     ram: Ram,
     uart: Uart<W>,
+}
+
+impl<W: Write> SystemBus<W> {
+    /// Creates a bus with zeroed RAM and a UART that writes to `uart_out`.
+    #[must_use]
+    pub fn new(uart_out: W) -> SystemBus<W> {
+        SystemBus { ram: Ram::new(RAM_SIZE as usize), uart: Uart::new(uart_out) }
+    }
+
+    /// The RAM, for inspection.
+    #[must_use]
+    pub fn ram(&self) -> &Ram {
+        &self.ram
+    }
+
+    /// The UART, for inspecting its writer.
+    #[must_use]
+    pub fn uart(&self) -> &Uart<W> {
+        &self.uart
+    }
 }
