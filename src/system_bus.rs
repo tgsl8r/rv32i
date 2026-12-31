@@ -25,6 +25,13 @@ struct Region {
     size: u32,
     target: Target,
 }
+
+/// The memory map as data; an array of regions.
+const MAP: [Region; 2] = [
+    Region { base: UART_BASE, size: UART_SIZE, target: Target::Uart },
+    Region { base: RAM_BASE, size: RAM_SIZE, target: Target::Ram },
+];
+
 /// System Bus containing an instance of every device.
 #[derive(Debug)]
 pub struct SystemBus<W: Write> {
