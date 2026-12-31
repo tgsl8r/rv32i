@@ -235,4 +235,22 @@ mod tests {
             Err(BusError::Misaligned { addr: 0x1002, width: Width::Word })
         );
     }
+
+    #[test]
+    fn with_addr_changes_only_the_address() {
+        let width = Width::Half;
+        assert_eq!(
+            BusError::Misaligned { addr: 1, width }.with_addr(9),
+            BusError::Misaligned { addr: 9, width }
+        );
+        assert_eq!(
+            BusError::AccessFault { addr: 1, width }.with_addr(9),
+            BusError::AccessFault { addr: 9, width }
+        );
+        let kind = std::io::ErrorKind::BrokenPipe;
+        assert_eq!(
+            BusError::HostIo { addr: 1, kind }.with_addr(9),
+            BusError::HostIo { addr: 9, kind }
+        );
+    }
 }
