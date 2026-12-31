@@ -113,6 +113,23 @@ pub enum BusError {
     },
 }
 
+impl BusError {
+    #[must_use]
+    /// Returns the same error with addr changed. e.g corrected for device
+    /// offset
+    pub fn with_addr(self, new_addr: u32) -> BusError {
+        match self {
+            BusError::Misaligned { addr: _, width } => {
+                BusError::Misaligned { addr: new_addr, width }
+            }
+            BusError::AccessFault { addr: _, width } => {
+                BusError::AccessFault { addr: new_addr, width }
+            }
+            BusError::HostIo { addr: _, kind } => BusError::HostIo { addr: new_addr, kind },
+        }
+    }
+}
+
 impl fmt::Display for BusError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
