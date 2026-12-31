@@ -41,7 +41,9 @@ impl<W: Write> Bus for Uart<W> {
         if addr != 0 || width != Width::Byte {
             return Err(BusError::AccessFault { addr, width });
         }
-        self.writer.write_all(&[value as u8])?;
+        self.writer
+            .write_all(&[value as u8])
+            .map_err(|e| BusError::HostIo { addr, kind: e.kind() })?;
         Ok(())
     }
 }
