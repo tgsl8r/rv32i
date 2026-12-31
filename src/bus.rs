@@ -1,10 +1,10 @@
-//! Bus is a trait that should be implemented by every object the CPU can read
+//! Bus is a trait that should be implemented by every device the CPU can read
 //! or write to. This includes memory and memory mapped peripherals.
 
 use std::fmt;
 use std::ops::Range;
 
-/// Something the CPU can load from and store to (memory,peripheral,erc).
+/// A device the CPU can load from and store to (memory,peripheral,erc).
 /// Every `Bus` has its own address space, starting at 0.
 pub trait Bus {
     /// Reads `width` bytes at `addr` and returns them zero-extended to 32 bits.
