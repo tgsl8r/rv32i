@@ -31,3 +31,26 @@ impl<W: Write> Uart<W> {
         self.writer
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use std::io;
+
+    use super::*;
+
+    #[test]
+    fn stored_bytes_reach_the_writer_in_order() {
+        let mut uart = Uart::new(Vec::new());
+        for byte in b"hi\n" {
+            uart.store(0, Width::Byte, u32::from(*byte)).expect("store");
+        }
+        assert_eq!(uart.into_writer(), b"hi\n");
+    }
+
+    #[test]
+    fn only_the_low_byte_of_the_value_is_sent() {
+        let mut uart = Uart::new(Vec::new());
+        uart.store(0, Width::Byte, 0x1234_5641).expect("store");
+        assert_eq!(uart.writer(), b"A");
+    }
+}
