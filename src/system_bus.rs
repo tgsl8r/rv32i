@@ -138,4 +138,60 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn unmapped_addresses_fault_and_report_the_address_that_was_used() {
+        let mut bus = bus();
+        let addrs = [
+            0,
+            0x0FFF_FFFC,
+            UART_BASE + UART_SIZE,
+            0x7FFF_FFFC,
+            u32::MAX - 3,
+        ];
+        for addr in addrs {
+            for width in [Width::Byte, Width::Word] {
+                let expected = BusError::AccessFault { addr, width };
+                assert_eq!(
+                    bus.load(addr, width),
+                    Err(expected),
+                    "load {width} at {addr:#x}"
+                );
+                assert_eq!(
+                    bus.store(addr, width, 1),
+                    Err(expected),
+                    "store {width} at {addr:#x}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn errors_from_devices_carry_absolute_addresses() {
+        let mut bus = bus();
+        // RAM, misaligned.
+        assert_eq!(
+            bus.load(RAM_BASE + 2, Width::Word),
+            Err(BusError::Misaligned { addr: RAM_BASE + 2, width: Width::Word })
+        );
+        // UART, wrong offset and wrong direction.
+        assert_eq!(
+            bus.store(UART_BASE + 4, Width::Byte, 1),
+            Err(BusError::AccessFault { addr: UART_BASE + 4, width: Width::Byte })
+        );
+        assert_eq!(
+            bus.load(UART_BASE, Width::Byte),
+            Err(BusError::AccessFault { addr: UART_BASE, width: Width::Byte })
+        );
+    }
+
+    #[test]
+    fn bytes_stored_to_the_uart_are_captured() {
+        let mut bus = bus();
+        for byte in b"OK" {
+            bus.store(UART_BASE, Width::Byte, u32::from(*byte))
+                .expect("store");
+        }
+        assert_eq!(bus.uart().writer(), b"OK");
+    }
 }
