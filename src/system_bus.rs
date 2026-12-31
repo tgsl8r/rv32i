@@ -78,4 +78,13 @@ impl<W: Write> Bus for SystemBus<W> {
         }
         .map_err(|e| e.with_addr(addr))
     }
+
+    fn store(&mut self, addr: u32, width: Width, value: u32) -> Result<(), BusError> {
+        match route(addr) {
+            None => Err(BusError::AccessFault { addr, width }),
+            Some((Target::Uart, offset)) => self.uart.store(offset, width, value),
+            Some((Target::Ram, offset)) => self.ram.store(offset, width, value),
+        }
+        .map_err(|e| e.with_addr(addr))
+    }
 }
