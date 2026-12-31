@@ -194,4 +194,20 @@ mod tests {
         }
         assert_eq!(bus.uart().writer(), b"OK");
     }
+
+    #[test]
+    fn fetch_works_in_ram_and_nowhere_else() {
+        let mut bus = bus();
+        bus.store(RAM_BASE + 4, Width::Word, 0x0031_00B3)
+            .expect("store");
+        assert_eq!(bus.fetch(RAM_BASE + 4), Ok(0x0031_00B3));
+        assert_eq!(
+            bus.fetch(0),
+            Err(BusError::AccessFault { addr: 0, width: Width::Word })
+        );
+        assert_eq!(
+            bus.fetch(UART_BASE),
+            Err(BusError::AccessFault { addr: UART_BASE, width: Width::Word })
+        );
+    }
 }
