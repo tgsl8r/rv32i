@@ -54,6 +54,19 @@ mod tests {
 
     use super::*;
 
+    /// A writer that always fails
+    struct BrokenPipe;
+
+    impl Write for BrokenPipe {
+        fn write(&mut self, _buf: &[u8]) -> io::Result<usize> {
+            Err(io::ErrorKind::BrokenPipe.into())
+        }
+
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
     #[test]
     fn stored_bytes_reach_the_writer_in_order() {
         let mut uart = Uart::new(Vec::new());
@@ -94,5 +107,14 @@ mod tests {
             );
         }
         assert!(uart.writer().is_empty());
+    }
+
+    #[test]
+    fn a_failing_writer_is_a_host_error() {
+        let mut uart = Uart::new(BrokenPipe);
+        assert_eq!(
+            uart.store(0, Width::Byte, 0x41),
+            Err(BusError::HostIo { addr: 0, kind: io::ErrorKind::BrokenPipe })
+        );
     }
 }
