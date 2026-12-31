@@ -32,6 +32,14 @@ const MAP: [Region; 2] = [
     Region { base: RAM_BASE, size: RAM_SIZE, target: Target::Ram },
 ];
 
+/// Returns the device that owns `addr` and the offset of `addr` inside it.
+fn route(addr: u32) -> Option<(Target, u32)> {
+    MAP.iter().find_map(|r| {
+        let offset = addr.wrapping_sub(r.base);
+        (offset < r.size).then_some((r.target, offset))
+    })
+}
+
 /// System Bus containing an instance of every device.
 #[derive(Debug)]
 pub struct SystemBus<W: Write> {
