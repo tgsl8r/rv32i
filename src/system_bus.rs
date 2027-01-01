@@ -1,3 +1,5 @@
+//! A system bus containing the entire memory map and routing to individual
+//! devices.
 use std::io::Write;
 
 use crate::bus::{Bus, BusError, Width};
