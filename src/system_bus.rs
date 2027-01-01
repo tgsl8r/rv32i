@@ -72,6 +72,15 @@ impl<W: Write> SystemBus<W> {
     pub fn uart(&self) -> &Uart<W> {
         &self.uart
     }
+
+    /// Loads `image` at the start of RAM.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BusError::AccessFault`] if the image is larger than RAM.
+    pub fn load_program(&mut self, image: &[u8]) -> Result<(), BusError> {
+        self.ram.load_image(0, image)
+    }
 }
 
 impl<W: Write> Bus for SystemBus<W> {
