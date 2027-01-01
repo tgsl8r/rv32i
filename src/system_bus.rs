@@ -233,4 +233,23 @@ mod tests {
         assert_eq!(bus.load(RAM_BASE, Width::Word), Ok(0x0031_00B3));
         assert_eq!(bus.load(RAM_BASE + 4, Width::Word), Ok(0x0000_0073));
     }
+
+    #[test]
+    fn a_program_must_fit_in_ram() {
+        let mut bus = bus();
+        let exact = vec![0xAA; RAM_SIZE as usize];
+        assert_eq!(bus.load_program(&exact), Ok(()));
+
+        let mut bus = self::bus();
+        let too_big = vec![0xFF; RAM_SIZE as usize + 1];
+        assert_eq!(
+            bus.load_program(&too_big),
+            Err(BusError::AccessFault { addr: RAM_BASE, width: Width::Byte })
+        );
+        assert_eq!(
+            bus.load(RAM_BASE, Width::Word),
+            Ok(0),
+            "a failed load changes nothing"
+        );
+    }
 }
