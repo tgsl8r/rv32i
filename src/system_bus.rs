@@ -224,4 +224,13 @@ mod tests {
             Err(BusError::AccessFault { addr: UART_BASE, width: Width::Word })
         );
     }
+
+    #[test]
+    fn a_loaded_program_can_be_read_back_as_le_words() {
+        let mut bus = bus();
+        bus.load_program(&[0xB3, 0x00, 0x31, 0x00, 0x73, 0x00, 0x00, 0x00])
+            .expect("fits");
+        assert_eq!(bus.load(RAM_BASE, Width::Word), Ok(0x0031_00B3));
+        assert_eq!(bus.load(RAM_BASE + 4, Width::Word), Ok(0x0000_0073));
+    }
 }
