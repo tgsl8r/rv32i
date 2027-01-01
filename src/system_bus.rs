@@ -13,6 +13,9 @@ pub const UART_BASE: u32 = 0x1000_0000;
 /// Size of the UART's register window in bytes.
 pub const UART_SIZE: u32 = 0x100;
 
+// Base device addresses must be multiples of 4.
+const _: () = assert!(RAM_BASE.is_multiple_of(4) && UART_BASE.is_multiple_of(4));
+
 /// Which device an address belongs to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Target {
