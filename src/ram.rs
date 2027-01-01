@@ -219,4 +219,11 @@ mod tests {
         );
         assert_eq!(ram.bytes, [0, 0, 0, 0]);
     }
+
+    #[test]
+    fn load_image_copies_bytes_at_the_offset() {
+        let mut ram = Ram::new(8);
+        ram.load_image(2, &[1, 2, 3]).expect("fits");
+        assert_eq!(ram.bytes, [0, 0, 1, 2, 3, 0, 0, 0]);
+    }
 }
