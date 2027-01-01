@@ -36,6 +36,21 @@ impl Ram {
         let range = byte_range(offset, width).ok_or(fault)?;
         self.bytes.get_mut(range).ok_or(fault)
     }
+
+    /// Copies `image` into RAM starting at `offset`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`BusError::AccessFault`] and writes nothing if the image does
+    /// not fit.
+    pub fn load_image(&mut self, offset: u32, image: &[u8]) -> Result<(), BusError> {
+        let fault = BusError::AccessFault { addr: offset, width: Width::Byte };
+        let start = offset as usize;
+        let end = start.checked_add(image.len()).ok_or(fault)?;
+        let destination = self.bytes.get_mut(start..end).ok_or(fault)?;
+        destination.copy_from_slice(image);
+        Ok(())
+    }
 }
 
 impl Bus for Ram {
