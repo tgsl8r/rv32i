@@ -79,7 +79,9 @@ impl<W: Write> SystemBus<W> {
     ///
     /// Returns [`BusError::AccessFault`] if the image is larger than RAM.
     pub fn load_program(&mut self, image: &[u8]) -> Result<(), BusError> {
-        self.ram.load_image(0, image)
+        self.ram
+            .load_image(0, image)
+            .map_err(|e| e.with_addr(RAM_BASE))
     }
 }
 
