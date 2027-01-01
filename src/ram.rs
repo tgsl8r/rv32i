@@ -198,4 +198,25 @@ mod tests {
             Err(BusError::AccessFault { addr: 8, width: Width::Word })
         );
     }
+
+    #[test]
+    fn load_image_accepts_an_exact_fit_and_rejects_anything_longer_without_writing() {
+        let mut ram = Ram::new(4);
+        ram.load_image(0, &[9, 9, 9, 9]).expect("exact fit");
+        assert_eq!(ram.bytes, [9, 9, 9, 9]);
+
+        let mut ram = Ram::new(4);
+        // Bad address
+        assert!(ram.load_image(u32::MAX, &[1, 2]).is_err());
+        // Too big
+        assert_eq!(
+            ram.load_image(2, &[1, 2, 3]),
+            Err(BusError::AccessFault { addr: 2, width: Width::Byte })
+        );
+        assert_eq!(
+            ram.load_image(0, &[1, 2, 3, 4, 5]),
+            Err(BusError::AccessFault { addr: 0, width: Width::Byte })
+        );
+        assert_eq!(ram.bytes, [0, 0, 0, 0]);
+    }
 }
