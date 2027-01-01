@@ -7,10 +7,8 @@ const TXT: &str = include_str!("data/all.txt");
 
 #[test]
 fn matches_assembler_output() {
-    let words: Vec<u32> = BIN
-        .chunks_exact(4)
-        .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
-        .collect();
+    let (chunks, _) = BIN.as_chunks::<4>();
+    let words: Vec<u32> = chunks.iter().copied().map(u32::from_le_bytes).collect();
     let lines: Vec<&str> = TXT.lines().collect();
     assert_eq!(
         words.len(),

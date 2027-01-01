@@ -144,7 +144,7 @@ impl AluOp {
 }
 
 /// Load Operations load from memory
-/// where addr = regs[rs1] + imm
+/// where `addr = regs[rs1] + imm`
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadOp {
     /// `rd = sext(mem8[addr])`
@@ -173,7 +173,7 @@ impl LoadOp {
 }
 
 /// Store Operations write to memory
-/// where addr = regs[rs1] + imm
+/// where `addr = regs[rs1] + imm`
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StoreOp {
     /// `mem8[addr] = rs2 & 0xFF`
