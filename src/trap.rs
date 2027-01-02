@@ -81,5 +81,25 @@ impl From<Trap> for StepError {
     }
 }
 
+impl StepError {
+    /// Classifies a bus error by the kind of access that produced it.
+    #[must_use]
+    pub fn from_bus(error: BusError, access: Access) -> StepError {
+        match error {
+            BusError::Misaligned { addr, width: _ } => match access {
+                Access::Fetch => StepError::Trap(Trap::InstructionAddressMisaligned { addr }),
+                Access::Load => StepError::Trap(Trap::LoadAddressMisaligned { addr }),
+                Access::Store => StepError::Trap(Trap::StoreAddressMisaligned { addr }),
+            },
+            BusError::AccessFault { addr, width: _ } => match access {
+                Access::Fetch => StepError::Trap(Trap::InstructionAccessFault { addr }),
+                Access::Load => StepError::Trap(Trap::LoadAccessFault { addr }),
+                Access::Store => StepError::Trap(Trap::StoreAccessFault { addr }),
+            },
+            BusError::HostIo { addr, kind } => StepError::HostIo { addr, kind },
+        }
+    }
+}
+
 impl std::error::Error for Trap {}
 impl std::error::Error for StepError {}
