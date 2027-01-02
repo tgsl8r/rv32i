@@ -69,3 +69,6 @@ impl From<Trap> for StepError {
         StepError::Trap(trap)
     }
 }
+
+impl std::error::Error for Trap {}
+impl std::error::Error for StepError {}
