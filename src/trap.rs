@@ -63,3 +63,9 @@ pub enum StepError {
         kind: io::ErrorKind,
     },
 }
+
+impl From<Trap> for StepError {
+    fn from(trap: Trap) -> StepError {
+        StepError::Trap(trap)
+    }
+}
