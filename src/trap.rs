@@ -3,6 +3,8 @@
 //! problem with the program or intentionally casued by the program in the case
 //! of ebreak and ecall instructions.
 
+use crate::bus::BusError;
+
 /// A RISC-V synchronous exception, named as in the privileged specification.
 /// [The mcause Register](https://docs.riscv.org/reference/isa/v20260120/priv/machine.html#mcause)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
