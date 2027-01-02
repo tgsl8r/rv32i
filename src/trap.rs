@@ -1,0 +1,50 @@
+//! Trap is an error type in the architecture which represents a guest-caused
+//! reason why a `Cpu::step` instruction did not retire. This is always a
+//! problem with the program or intentionally casued by the program in the case
+//! of ebreak and ecall instructions.
+
+/// A RISC-V synchronous exception, named as in the privileged specification.
+/// [The mcause Register](https://docs.riscv.org/reference/isa/v20260120/priv/machine.html#mcause)
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Trap {
+    /// A jump or taken branch to an address that is not a multiple of 4. Cause
+    /// 0.
+    InstructionAddressMisaligned {
+        /// The bad target, or the bad `pc`.
+        addr: u32,
+    },
+    /// The instruction could not be fetched. Cause 1.
+    InstructionAccessFault {
+        /// The address of the fetch.
+        addr: u32,
+    },
+    /// The word is not an instruction this CPU implements. Cause 2.
+    IllegalInstruction {
+        /// The raw instruction word.
+        word: u32,
+    },
+    /// `ebreak`. Cause 3.
+    Breakpoint,
+    /// A load from a misaligned address. Cause 4.
+    LoadAddressMisaligned {
+        /// The load address.
+        addr: u32,
+    },
+    /// A load that could not be performed. Cause 5.
+    LoadAccessFault {
+        /// The load address.
+        addr: u32,
+    },
+    /// A store to a misaligned address. Cause 6.
+    StoreAddressMisaligned {
+        /// The store address.
+        addr: u32,
+    },
+    /// A store that could not be performed. Cause 7.
+    StoreAccessFault {
+        /// The store address.
+        addr: u32,
+    },
+    /// `ecall`. Cause 11 when it is executed in machine mode.
+    EnvironmentCall,
+}

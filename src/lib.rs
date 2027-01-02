@@ -8,4 +8,5 @@ pub mod instr;
 pub mod ram;
 pub mod reg;
 pub mod system_bus;
+pub mod trap;
 pub mod uart;
