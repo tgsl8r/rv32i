@@ -101,4 +101,11 @@ mod tests {
         cpu.set_reg(x(1), 5);
         assert_eq!(cpu.reg(x(0)), 0, "writing x1 must not disturb x0");
     }
+
+    #[test]
+    fn set_pc_moves_the_program_counter() {
+        let mut cpu = cpu();
+        cpu.set_pc(0x1234);
+        assert_eq!(cpu.pc(), 0x1234);
+    }
 }
