@@ -49,6 +49,17 @@ pub enum Trap {
     EnvironmentCall,
 }
 
+/// Which kind of memory access failed.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Access {
+    /// An instruction fetch.
+    Fetch,
+    /// A load.
+    Load,
+    /// A store.
+    Store,
+}
+
 /// Why `step` returned without retiring an instruction. Either a Trap (guest
 /// caused) or HostIo (an error in the simulator)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
