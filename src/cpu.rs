@@ -59,3 +59,26 @@ impl<B: Bus> Cpu<B> {
         &mut self.bus
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::system_bus::{RAM_BASE, SystemBus};
+
+    fn cpu() -> Cpu<SystemBus<Vec<u8>>> {
+        Cpu::new(SystemBus::new(Vec::new()), RAM_BASE)
+    }
+
+    fn x(n: u8) -> Reg {
+        Reg::new(n).expect("register number in range")
+    }
+
+    #[test]
+    fn a_new_cpu_has_zeroed_registers_and_the_requested_pc() {
+        let cpu = cpu();
+        assert_eq!(cpu.pc(), RAM_BASE);
+        for n in 0..32 {
+            assert_eq!(cpu.reg(x(n)), 0, "x{n}");
+        }
+    }
+}
