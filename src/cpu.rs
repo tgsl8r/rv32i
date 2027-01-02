@@ -81,4 +81,24 @@ mod tests {
             assert_eq!(cpu.reg(x(n)), 0, "x{n}");
         }
     }
+
+    #[test]
+    fn registers_hold_what_was_written_and_are_independent() {
+        let mut cpu = cpu();
+        for n in 1..32 {
+            cpu.set_reg(x(n), 0x1000 + u32::from(n));
+        }
+        for n in 1..32 {
+            assert_eq!(cpu.reg(x(n)), 0x1000 + u32::from(n), "x{n}");
+        }
+    }
+
+    #[test]
+    fn x0_ignores_writes() {
+        let mut cpu = cpu();
+        cpu.set_reg(x(0), 0xFFFF_FFFF);
+        assert_eq!(cpu.reg(x(0)), 0);
+        cpu.set_reg(x(1), 5);
+        assert_eq!(cpu.reg(x(0)), 0, "writing x1 must not disturb x0");
+    }
 }
